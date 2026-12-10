@@ -156,6 +156,10 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
     _attr_name = None
     _attr_should_poll = False
     _attr_translation_key = "virtual_conditioner"
+    # Home Assistant 2026.11 renamed the temperature members to native_*; the
+    # old names are kept as aliases for older versions (when both exist, the
+    # native ones win and no deprecation warning is logged).
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_temperature_unit = UnitOfTemperature.CELSIUS
 
     def __init__(self, entry: ConfigEntry[RuntimeData]) -> None:
@@ -264,9 +268,11 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
         return self._hvac_mode
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the room temperature."""
         return self._current
+
+    current_temperature = native_current_temperature  # HA < 2026.11
 
     @property
     def current_humidity(self) -> float | None:
@@ -289,7 +295,7 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
         return mode
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the target for cool/heat."""
         cool, heat = self._effective_targets()
         mode = self._single_mode()
@@ -297,19 +303,25 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
             return None
         return heat if mode == HVACMode.HEAT else cool
 
+    target_temperature = native_target_temperature  # HA < 2026.11
+
     @property
-    def target_temperature_low(self) -> float | None:
+    def native_target_temperature_low(self) -> float | None:
         """Return the heating target in heat_cool."""
         if self._single_mode() != HVACMode.HEAT_COOL:
             return None
         return self._effective_targets()[1]
 
+    target_temperature_low = native_target_temperature_low  # HA < 2026.11
+
     @property
-    def target_temperature_high(self) -> float | None:
+    def native_target_temperature_high(self) -> float | None:
         """Return the cooling target in heat_cool."""
         if self._single_mode() != HVACMode.HEAT_COOL:
             return None
         return self._effective_targets()[0]
+
+    target_temperature_high = native_target_temperature_high  # HA < 2026.11
 
     @property
     def preset_mode(self) -> str:

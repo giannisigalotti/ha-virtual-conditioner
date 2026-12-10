@@ -415,3 +415,22 @@ async def test_max_power_ignores_hysteresis_when_asked(
     await set_mode(hass, "off")
     assert hass.states.get(ENTITY).attributes["preset_mode"] == "none"
     assert sent(calls)[-1] == "Clima/Spegni"
+
+
+def test_native_temperature_members_are_provided() -> None:
+    """Home Assistant 2026.11+ warns unless the native_* member is present too."""
+    from custom_components.virtual_conditioner.climate import (
+        VirtualConditionerClimate,
+    )
+
+    members = vars(VirtualConditionerClimate)
+    for legacy, native in (
+        ("_attr_temperature_unit", "_attr_native_temperature_unit"),
+        ("current_temperature", "native_current_temperature"),
+        ("target_temperature", "native_target_temperature"),
+        ("target_temperature_low", "native_target_temperature_low"),
+        ("target_temperature_high", "native_target_temperature_high"),
+    ):
+        assert native in members, native
+        if legacy in members:
+            assert members[legacy] is members[native] or legacy.startswith("_attr")
