@@ -14,7 +14,6 @@
           "preset_mode": {
             "default": "mdi:home",
             "state": {
-              "none": "mdi:home",
               "away": "mdi:account-arrow-right",
               "sleep": "mdi:bed",
               "boost": "mdi:rocket-launch"
