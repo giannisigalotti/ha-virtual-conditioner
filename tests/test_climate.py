@@ -170,7 +170,9 @@ async def test_window_open_pauses(hass: HomeAssistant, setup) -> None:
     assert sent(calls)[-1] == "Clima/FreddoRapido"
 
 
-async def test_original_remote_turns_off(hass: HomeAssistant, setup) -> None:
+async def test_original_remote_turns_off(
+    hass: HomeAssistant, setup, freezer: FrozenDateTimeFactory
+) -> None:
     calls = await setup(temp="27")
     await set_mode(hass, "cool", temperature=24)
     hass.states.async_set("binary_sensor.flap", "on")
@@ -178,9 +180,55 @@ async def test_original_remote_turns_off(hass: HomeAssistant, setup) -> None:
     # Someone switches the unit off with the original remote.
     hass.states.async_set("binary_sensor.flap", "off")
     await hass.async_block_till_done()
+    # Not adopted at once: the flap must stay closed for a while (60 s).
+    assert hass.states.get(ENTITY).state == HVACMode.COOL
+    freezer.tick(timedelta(seconds=61))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
     state = hass.states.get(ENTITY)
     assert state.state == HVACMode.OFF
     assert len(calls) == 1  # we did not fight it
+
+
+async def test_brief_flap_movement_is_ignored(
+    hass: HomeAssistant, setup, freezer: FrozenDateTimeFactory
+) -> None:
+    calls = await setup(temp="27")
+    await set_mode(hass, "cool", temperature=24)
+    hass.states.async_set("binary_sensor.flap", "on")
+    await hass.async_block_till_done()
+    # The flap closes for 20 s (defrost, a bump...) and opens again.
+    hass.states.async_set("binary_sensor.flap", "off")
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(seconds=20))
+    async_fire_time_changed(hass)
+    hass.states.async_set("binary_sensor.flap", "on")
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(seconds=120))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    state = hass.states.get(ENTITY)
+    assert state.state == HVACMode.COOL
+    assert state.attributes["running"] is True
+    assert len(calls) == 1
+
+
+async def test_slow_flap_gets_its_time(
+    hass: HomeAssistant, setup, freezer: FrozenDateTimeFactory
+) -> None:
+    entry = make_entry(feedback_timeout=120)
+    calls = await setup(entry, temp="27")
+    await set_mode(hass, "cool", temperature=24)
+    # The flap takes 100 s to open: within the allowed time, no resend.
+    freezer.tick(timedelta(seconds=100))
+    async_fire_time_changed(hass)
+    hass.states.async_set("binary_sensor.flap", "on")
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(seconds=60))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert len(calls) == 1
+    assert hass.states.get(PROBLEM).state == "off"
 
 
 async def test_min_cycle_protects_compressor(

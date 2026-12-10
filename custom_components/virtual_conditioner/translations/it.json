@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Nuovo climatizzatore virtuale",
-        "description": "Scegli i dispositivi che compongono il tuo climatizzatore. Nel passo successivo configurerai i codici a infrarossi.",
+        "description": "Questa integrazione rende smart un condizionatore che non ha un controllo remoto suo (niente Wi-Fi, niente app). Il termostato diventa Home Assistant: legge un termometro nella stanza, dove vuoi e anche lontano dal condizionatore, quindi misura la temperatura che senti davvero. Poi comanda il condizionatore con i codici a infrarossi del suo telecomando.\n\nScegli i dispositivi che compongono il tuo climatizzatore. Nel passo successivo configurerai i codici a infrarossi.",
         "data": {
           "name": "Nome",
           "remote": "Telecomando IR (es. Broadlink)",
@@ -121,12 +121,14 @@
           "min_temp": "Temperatura minima impostabile",
           "max_temp": "Temperatura massima impostabile",
           "target_temp_step": "Passo della temperatura",
-          "cold_tolerance": "Tolleranza fredda",
-          "hot_tolerance": "Tolleranza calda",
+          "cold_tolerance": "Soglia sotto la temperatura desiderata",
+          "hot_tolerance": "Soglia sopra la temperatura desiderata",
           "min_cycle_minutes": "Tempo minimo acceso/spento",
-          "boost_delta": "Rapido se la differenza supera",
-          "feedback_timeout": "Attesa conferma",
+          "boost_delta": "Passa a Rapido oltre",
+          "boost_off_delta": "Torna a Normale entro",
+          "feedback_timeout": "Tempo per il movimento dell'aletta",
           "feedback_retries": "Tentativi di reinvio",
+          "remote_change_delay": "Accetta i cambi manuali dopo",
           "window_delay": "Ritardo finestra aperta",
           "away_cool": "Fuori casa – freddo",
           "away_heat": "Fuori casa – caldo",
@@ -137,11 +139,14 @@
           "powerful_until_target": "Massima potenza – fermati alla temperatura desiderata"
         },
         "data_description": {
-          "cold_tolerance": "Il raffreddamento si ferma a questa distanza sotto la temperatura desiderata; il riscaldamento parte a questa distanza sotto.",
-          "hot_tolerance": "Il raffreddamento parte a questa distanza sopra la temperatura desiderata; il riscaldamento si ferma a questa distanza sopra.",
+          "cold_tolerance": "In freddo il condizionatore si ferma quando la stanza scende di tanto sotto la temperatura desiderata; in caldo lì riparte. Esempio: desiderata 24 °C, soglia 0,3 → in freddo si ferma a 23,7 °C.",
+          "hot_tolerance": "In freddo il condizionatore riparte quando la stanza sale di tanto sopra la temperatura desiderata; in caldo lì si ferma. Esempio: desiderata 24 °C, soglia 0,3 → in freddo riparte a 24,3 °C.",
           "min_cycle_minutes": "Evita che il compressore si accenda e si spenga troppo spesso.",
-          "boost_delta": "Con ventola Auto, il codice rapido viene usato finché la stanza è più lontana di così dalla temperatura desiderata.",
-          "feedback_timeout": "Quanto tempo ha il sensore di funzionamento per confermare un comando prima che venga reinviato.",
+          "boost_delta": "Con potenza Auto, usa il codice rapido quando la stanza è più lontana di così dalla temperatura desiderata.",
+          "boost_off_delta": "Con potenza Auto, torna al codice normale quando la stanza è più vicina di così alla temperatura desiderata. Tienilo sotto la soglia del rapido, così il condizionatore non cambia di continuo.",
+          "feedback_timeout": "Dopo ogni comando, quanto aspettare che l'aletta (o il sensore di funzionamento) si apra o si chiuda prima di reinviare il codice. Le alette lente possono metterci parecchi secondi: meglio abbondare.",
+          "feedback_retries": "Quante volte reinviare il codice se l'aletta non conferma, prima di segnalare un problema.",
+          "remote_change_delay": "Se l'aletta si apre o si chiude senza che il termostato abbia mandato comandi (telecomando originale, sbrinamento…), il cambio viene preso per buono solo se dura almeno così.",
           "follow_remote": "Se il sensore di funzionamento vede il condizionatore spento (o acceso) con il telecomando originale, il termostato si adegua invece di contrastarlo.",
           "powerful_interval": "Molti condizionatori escono dalla modalità Powerful/Turbo dopo qualche minuto. Finché il profilo Massima potenza è attivo, il comando viene rimandato con questa frequenza (0 = una sola volta). Se sul tuo condizionatore il tasto accende e spegne, usa un tempo più lungo della durata del suo Powerful.",
           "powerful_until_target": "Quando la stanza arriva alla temperatura desiderata, la massima potenza finisce e il termostato riprende a regolare normalmente. Se disattivato, resta a palla finché non cambi profilo."

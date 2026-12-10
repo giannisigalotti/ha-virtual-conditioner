@@ -6,7 +6,19 @@
 
 *[English](README.md)*
 
-Termostato per Home Assistant che trasforma un **condizionatore comandato a infrarossi** (es. con un Broadlink) in un vero climatizzatore smart: un'unica integrazione, configurata da interfaccia, con una procedura guidata per apprendere i codici IR e una card grafica già inclusa.
+Integrazione per Home Assistant che trasforma un **condizionatore senza un controllo smart suo** in un vero termostato smart. Usa i codici a infrarossi del suo telecomando, per esempio con un Broadlink. È un'unica integrazione, configurata tutta da interfaccia. Comprende una procedura guidata per apprendere i codici IR e una card grafica già pronta.
+
+## Perché
+
+La maggior parte dei condizionatori di casa non ha Wi-Fi, app o API: l'unico modo per comandarli è il loro telecomando a infrarossi. Il loro termostato poi si basa su un sensore *dentro l'unità*, in alto sulla parete e nel flusso d'aria. Quel sensore misura l'aria attorno al condizionatore, non la temperatura dove stai tu. Così la stanza è spesso troppo fredda o troppo calda anche quando il condizionatore crede di essere alla temperatura giusta.
+
+Virtual Conditioner segue un'altra strada. **Il termostato gira in Home Assistant, non nel firmware del condizionatore:**
+
+- **Qualunque termometro, dove vuoi nella stanza**: vicino al divano, sulla scrivania, lontano dal condizionatore. La temperatura regolata è quella che senti davvero.
+- **Al condizionatore arrivano solo pochi codici IR** (freddo, caldo, rapido, spegnimento), registrati una volta dal suo telecomando originale. Niente modifiche all'hardware, niente cloud, niente elettronica aggiuntiva dentro l'unità.
+- **Conferma facoltativa** da un economico sensore di contatto sull'aletta, o da una presa con misura dei consumi. Dice al termostato se il condizionatore ha obbedito davvero, e chiude il cerchio che con i soli infrarossi resterebbe aperto.
+
+Il risultato si comporta come un condizionatore smart nativo: un'entità `climate`, preset, automazioni, assistenti vocali e dashboard, tutto con l'hardware che hai già.
 
 ## Cosa fa
 
@@ -65,11 +77,13 @@ Dopo l'installazione, **Configura** sull'integrazione permette di cambiare le im
 
 | Opzione | Default | Significato |
 |---|---|---|
-| Tolleranza fredda / calda | 0,3 °C | isteresi attorno alla temperatura desiderata |
+| Soglia sotto / sopra la temperatura desiderata | 0,3 °C | quando il condizionatore si ferma e riparte attorno alla temperatura desiderata. Esempio: 24 °C in freddo → si ferma a 23,7 °C, riparte a 24,3 °C |
 | Tempo minimo acceso/spento | 5 min | protegge il compressore |
-| Rapido se la differenza supera | 1,5 °C | soglia per il codice rapido (con ventola Auto) |
-| Attesa conferma | 90 s | tempo concesso al sensore di funzionamento per confermare |
+| Passa a Rapido oltre | 1,5 °C | con potenza Auto, usa il codice rapido quando la stanza è più lontana di così dalla temperatura desiderata |
+| Torna a Normale entro | 1,0 °C | con potenza Auto, torna al codice normale quando la stanza si avvicina più di così |
+| Tempo per il movimento dell'aletta | 90 s | dopo ogni comando, quanto aspettare che l'aletta si apra o si chiuda prima di reinviare il codice. Le alette lente possono metterci parecchi secondi: meglio abbondare |
 | Tentativi di reinvio | 2 | reinvii prima di segnalare un problema |
+| Accetta i cambi manuali dopo | 60 s | un cambio dell'aletta non richiesto (telecomando originale, sbrinamento…) conta solo se dura almeno così |
 | Ritardo finestra aperta | 30 s | evita pause per aperture brevi |
 | Fuori casa / Notte | 28/16 °C, 26/18 °C | temperature dei preset (freddo/caldo) |
 | Segui il telecomando originale | sì | si adegua agli spegnimenti/accensioni manuali |

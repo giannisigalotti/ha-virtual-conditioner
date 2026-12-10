@@ -150,3 +150,12 @@ def test_powerful_ends_inside_the_range() -> None:
     decision = decide(snap, P)
     assert decision.end_powerful is True
     assert decision.on is False
+
+
+def test_boost_falls_back_to_normal_below_its_own_threshold() -> None:
+    params = replace(P, boost_delta=2.0, boost_off_delta=0.8)
+    running = replace(BASE, running=True, running_mode="cool", level="boost")
+    assert decide(replace(running, current=25.0), params).level == "boost"  # +1.0
+    assert decide(replace(running, current=24.7), params).level == "normal"  # +0.7
+    stopped = replace(BASE, current=25.5)  # +1.5 from off: below 2.0, normal
+    assert decide(stopped, params).level == "normal"

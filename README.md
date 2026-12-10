@@ -6,7 +6,19 @@
 
 *[Italiano](README.it.md)*
 
-A Home Assistant integration that turns an **infrared-controlled air conditioner** (for example through a Broadlink) into a proper smart thermostat. It is one integration, set up entirely from the UI. It includes a step-by-step wizard to learn the IR codes and a ready-made dashboard card.
+A Home Assistant integration that turns an **air conditioner with no smart control of its own** into a proper smart thermostat. It works through the infrared codes of the unit's remote, for example with a Broadlink. It is one integration, set up entirely from the UI. It includes a step-by-step wizard to learn the IR codes and a ready-made dashboard card.
+
+## Why
+
+Most air conditioners in our homes have no Wi-Fi, no app and no API: the only way to talk to them is their infrared remote. Their own thermostat then relies on a sensor *inside the unit*, high on the wall and in the airflow. That sensor reads the air around the unit, not the temperature where you sit, so the room is often too cold or too warm even when the unit thinks it is at the target.
+
+Virtual Conditioner takes a different approach. **The thermostat runs in Home Assistant, not in the unit's firmware:**
+
+- **Any thermometer, anywhere in the room**: by the sofa, on the desk, away from the unit. The temperature it regulates is the one you actually feel.
+- **The unit only receives a few IR codes** (cool, heat, boost, off), recorded once from its original remote. No hardware changes, no cloud, no extra electronics inside the unit.
+- **Optional feedback** from a cheap contact sensor on the air flap, or a power-metering plug. It tells the thermostat whether the unit really obeyed. This closes the loop that infrared alone leaves open.
+
+The result behaves like a native smart air conditioner: one `climate` entity, presets, automations, voice assistants and dashboards, all on hardware you already own.
 
 ## Features
 
@@ -65,11 +77,13 @@ After setup, **Configure** on the integration lets you change the thermostat set
 
 | Option | Default | Meaning |
 |---|---|---|
-| Cold / hot tolerance | 0.3 °C | hysteresis around the target |
+| Threshold below / above the target | 0.3 °C | when the unit stops and starts again around the target. Example: target 24 °C in cooling → stops at 23.7 °C, starts again at 24.3 °C |
 | Minimum on/off time | 5 min | protects the compressor |
-| Boost when farther than | 1.5 °C | threshold for the boost code (fan mode Auto) |
-| Wait for confirmation | 90 s | time the "unit running" sensor has to confirm a command |
+| Switch to boost beyond | 1.5 °C | with power Auto, the boost code is used when the room is farther than this from the target |
+| Back to normal within | 1.0 °C | with power Auto, back to the normal code when the room gets closer than this |
+| Time for the flap to move | 90 s | after each command, how long the flap has to open or close before the code is resent. Slow flaps can take many seconds: be generous |
 | Resend attempts | 2 | resends before raising a problem |
+| Accept manual changes after | 60 s | an unrequested flap change (original remote, defrost…) counts only if it lasts this long |
 | Window open delay | 30 s | ignores short openings |
 | Away / Sleep | 28/16 °C, 26/18 °C | preset targets (cool/heat) |
 | Follow the original remote | on | adopt manual on/off changes |

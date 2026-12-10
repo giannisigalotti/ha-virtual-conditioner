@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "New virtual air conditioner",
-        "description": "Choose the devices that make up your air conditioner. Next, you will set up the infrared codes.",
+        "description": "This turns an air conditioner with no smart control of its own (no Wi-Fi, no app) into a smart one. Home Assistant becomes the thermostat: it reads a thermometer in the room, anywhere you like and away from the unit, so it measures what you actually feel. It then drives the unit with the infrared codes of its original remote.\n\nChoose the devices that make up your air conditioner. Next, you will set up the infrared codes.",
         "data": {
           "name": "Name",
           "remote": "IR remote (e.g. Broadlink)",
@@ -121,12 +121,14 @@
           "min_temp": "Minimum target",
           "max_temp": "Maximum target",
           "target_temp_step": "Target step",
-          "cold_tolerance": "Cold tolerance",
-          "hot_tolerance": "Hot tolerance",
+          "cold_tolerance": "Threshold below the target",
+          "hot_tolerance": "Threshold above the target",
           "min_cycle_minutes": "Minimum on/off time",
-          "boost_delta": "Boost when farther than",
-          "feedback_timeout": "Wait for confirmation",
+          "boost_delta": "Switch to boost beyond",
+          "boost_off_delta": "Back to normal within",
+          "feedback_timeout": "Time for the flap to move",
           "feedback_retries": "Resend attempts",
+          "remote_change_delay": "Accept manual changes after",
           "window_delay": "Window open delay",
           "away_cool": "Away – cool target",
           "away_heat": "Away – heat target",
@@ -137,11 +139,14 @@
           "powerful_until_target": "Max power – stop at the target"
         },
         "data_description": {
-          "cold_tolerance": "Cooling stops this much below the target; heating starts this much below it.",
-          "hot_tolerance": "Cooling starts this much above the target; heating stops this much above it.",
+          "cold_tolerance": "Cooling stops when the room drops this much below the target; heating starts there. Example: target 24 °C, threshold 0.3 → cooling stops at 23.7 °C.",
+          "hot_tolerance": "Cooling starts when the room rises this much above the target; heating stops there. Example: target 24 °C, threshold 0.3 → cooling starts at 24.3 °C.",
           "min_cycle_minutes": "Protects the compressor from switching on and off too often.",
-          "boost_delta": "With fan mode Auto, the boost code is used while the room is this far from the target.",
-          "feedback_timeout": "How long the running sensor has to confirm a command before it is resent.",
+          "boost_delta": "With power Auto, the boost code is used when the room is farther than this from the target.",
+          "boost_off_delta": "With power Auto, back to the normal code once the room is closer than this to the target. Keep it below the boost threshold so the unit does not keep switching.",
+          "feedback_timeout": "After each command, how long the flap (or running sensor) has to open or close before the code is resent. Slow flaps can take many seconds: be generous.",
+          "feedback_retries": "How many times the code is resent if the flap does not confirm, before reporting a problem.",
+          "remote_change_delay": "If the flap opens or closes without a command from the thermostat (original remote, defrost cycle…), the change is accepted only if it lasts at least this long.",
           "follow_remote": "If the running sensor sees the unit switched off (or on) with the original remote, set the thermostat accordingly instead of fighting it.",
           "powerful_interval": "Many units leave their Powerful/Turbo mode after some minutes. While the Max power preset is on, the command is sent again this often (0 = only once). On units where the button toggles, use a value longer than the unit's own Powerful duration.",
           "powerful_until_target": "When the room reaches the target, Max power ends and normal regulation resumes. If off, Max power keeps the unit running until you change preset."

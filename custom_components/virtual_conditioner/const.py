@@ -25,8 +25,10 @@ CONF_COLD_TOLERANCE: Final = "cold_tolerance"
 CONF_HOT_TOLERANCE: Final = "hot_tolerance"
 CONF_MIN_CYCLE: Final = "min_cycle_minutes"
 CONF_BOOST_DELTA: Final = "boost_delta"
+CONF_BOOST_OFF_DELTA: Final = "boost_off_delta"
 CONF_FEEDBACK_TIMEOUT: Final = "feedback_timeout"
 CONF_FEEDBACK_RETRIES: Final = "feedback_retries"
+CONF_REMOTE_CHANGE_DELAY: Final = "remote_change_delay"
 CONF_WINDOW_DELAY: Final = "window_delay"
 CONF_AWAY_COOL: Final = "away_cool"
 CONF_AWAY_HEAT: Final = "away_heat"
@@ -44,8 +46,13 @@ DEFAULTS: Final[dict[str, float | int | bool]] = {
     CONF_HOT_TOLERANCE: 0.3,
     CONF_MIN_CYCLE: 5,
     CONF_BOOST_DELTA: 1.5,
+    CONF_BOOST_OFF_DELTA: 1.0,
+    # A flap can take a while to open or close: be patient before resending.
     CONF_FEEDBACK_TIMEOUT: 90,
     CONF_FEEDBACK_RETRIES: 2,
+    # A flap change nobody asked for must last this long before it counts
+    # (brief movements, defrost cycles in heating...).
+    CONF_REMOTE_CHANGE_DELAY: 60,
     CONF_WINDOW_DELAY: 30,
     CONF_AWAY_COOL: 28.0,
     CONF_AWAY_HEAT: 16.0,

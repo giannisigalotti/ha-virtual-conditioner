@@ -32,6 +32,8 @@ class Params:
     hot_tolerance: float = 0.3
     min_cycle_seconds: float = 300
     boost_delta: float = 1.5
+    # Back to normal when closer than this (hysteresis with boost_delta).
+    boost_off_delta: float = 1.0
     has_boost_cool: bool = False
     has_boost_heat: bool = False
     powerful_until_target: bool = True
@@ -119,8 +121,12 @@ def _level(mode: str, snap: Snapshot, params: Params, keep_running: bool) -> str
     else:
         delta = snap.target_heat - snap.current
     currently_boost = keep_running and snap.level == LEVEL_BOOST
-    # Small hysteresis so the level does not flap around the threshold.
-    threshold = params.boost_delta - 0.5 if currently_boost else params.boost_delta
+    # Two thresholds so the level does not flap around a single one.
+    threshold = (
+        min(params.boost_off_delta, params.boost_delta)
+        if currently_boost
+        else params.boost_delta
+    )
     return LEVEL_BOOST if delta >= threshold else LEVEL_NORMAL
 
 

@@ -55,6 +55,7 @@ from .const import (
     CONF_AWAY_COOL,
     CONF_AWAY_HEAT,
     CONF_BOOST_DELTA,
+    CONF_BOOST_OFF_DELTA,
     CONF_COLD_TOLERANCE,
     CONF_COMMANDS,
     CONF_FEEDBACK_RETRIES,
@@ -70,6 +71,7 @@ from .const import (
     CONF_POWERFUL_INTERVAL,
     CONF_POWERFUL_UNTIL_TARGET,
     CONF_REMOTE,
+    CONF_REMOTE_CHANGE_DELAY,
     CONF_SLEEP_COOL,
     CONF_SLEEP_HEAT,
     CONF_TEMP_SENSOR,
@@ -189,6 +191,7 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
             hot_tolerance=float(cfg[CONF_HOT_TOLERANCE]),
             min_cycle_seconds=float(cfg[CONF_MIN_CYCLE]) * 60,
             boost_delta=float(cfg[CONF_BOOST_DELTA]),
+            boost_off_delta=float(cfg[CONF_BOOST_OFF_DELTA]),
             has_boost_cool=SLOT_COOL_BOOST in self._commands and MODE_COOL in modes,
             has_boost_heat=SLOT_HEAT_BOOST in self._commands and MODE_HEAT in modes,
             powerful_until_target=bool(cfg[CONF_POWERFUL_UNTIL_TARGET]),
@@ -248,6 +251,7 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
         self._expect: bool | None = None
         self._retries_left = 0
         self._cancel_feedback_check: Callable[[], None] | None = None
+        self._cancel_external_check: Callable[[], None] | None = None
         self._window_open = False
         self._cancel_window_timer: Callable[[], None] | None = None
 
@@ -450,6 +454,13 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
         if self._cancel_window_timer:
             self._cancel_window_timer()
             self._cancel_window_timer = None
+        self._cancel_external()
+
+    @callback
+    def _cancel_external(self) -> None:
+        if self._cancel_external_check:
+            self._cancel_external_check()
+            self._cancel_external_check = None
 
     # ------------------------------------------------------------ listeners
     @callback
@@ -489,7 +500,9 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
             if new == self._expect:
                 self._clear_expectation()
         elif new != self._running:
-            self._on_external_change(new)
+            self._schedule_external_change(new)
+        else:
+            self._cancel_external()  # it was only a brief movement
         if (
             new == self._running
             and self._entry.runtime_data.problem == PROBLEM_NO_FEEDBACK
@@ -497,6 +510,28 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
             # The unit finally obeyed (maybe late, after the last retry).
             self._set_problem(None)
         self.async_write_ha_state()
+
+    @callback
+    def _schedule_external_change(self, running: bool) -> None:
+        """Adopt an unrequested flap change only if it lasts (not a blip)."""
+        self._cancel_external()
+        delay = float(self._cfg[CONF_REMOTE_CHANGE_DELAY])
+
+        @callback
+        def _confirm(_now: datetime | None = None) -> None:
+            self._cancel_external_check = None
+            if (
+                self._expect is None
+                and self._feedback == running
+                and self._running != running
+            ):
+                self._on_external_change(running)
+                self.async_write_ha_state()
+
+        if delay <= 0:
+            _confirm()
+        else:
+            self._cancel_external_check = async_call_later(self.hass, delay, _confirm)
 
     @callback
     def _on_external_change(self, running: bool) -> None:
@@ -785,6 +820,7 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
     def _expect_feedback(self, on: bool, retries: int | None = None) -> None:
         """Wait for the flap sensor to confirm; resend if it does not."""
         self._clear_expectation()
+        self._cancel_external()
         if self._feedback == on:
             return
         self._expect = on
