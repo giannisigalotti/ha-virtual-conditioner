@@ -1,0 +1,21 @@
+{
+  "domain": "virtual_conditioner",
+  "name": "Virtual Conditioner",
+  "after_dependencies": [
+    "frontend"
+  ],
+  "codeowners": [
+    "@giannisigalotti"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http",
+    "remote"
+  ],
+  "documentation": "https://github.com/giannisigalotti/ha-virtual-conditioner",
+  "integration_type": "device",
+  "iot_class": "assumed_state",
+  "issue_tracker": "https://github.com/giannisigalotti/ha-virtual-conditioner/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

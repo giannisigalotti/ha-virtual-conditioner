@@ -1,0 +1,121 @@
+# Virtual Conditioner
+
+[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz)
+[![Validate](https://github.com/giannisigalotti/ha-virtual-conditioner/actions/workflows/validate.yml/badge.svg)](https://github.com/giannisigalotti/ha-virtual-conditioner/actions/workflows/validate.yml)
+[![Tests](https://github.com/giannisigalotti/ha-virtual-conditioner/actions/workflows/tests.yml/badge.svg)](https://github.com/giannisigalotti/ha-virtual-conditioner/actions/workflows/tests.yml)
+
+*[English](README.md)*
+
+Termostato per Home Assistant che trasforma un **condizionatore comandato a infrarossi** (es. con un Broadlink) in un vero climatizzatore smart: un'unica integrazione, configurata da interfaccia, con una procedura guidata per apprendere i codici IR e una card grafica già inclusa.
+
+## Cosa fa
+
+- **Una sola entità `climate`** con modalità Spento / Freddo / Caldo / Auto (caldo+freddo con intervallo).
+- **Due livelli di potenza** per modalità (*normale* e *rapido*): con la ventola su *Auto* usa il codice rapido quando la stanza è lontana dalla temperatura desiderata, e passa al normale quando si avvicina.
+- **Conferma dal sensore di funzionamento** (facoltativo), ad esempio un contatto sull'aletta: dopo ogni comando aspetta la conferma e, se non arriva, **reinvia il codice**. Se il condizionatore continua a non rispondere segnala un **problema** (`binary_sensor.<nome>_problema`).
+- **Segue il telecomando originale**: se il condizionatore viene spento (o acceso) a mano, il termostato si adegua invece di contrastarlo.
+- **Finestre e porte**: se una finestra resta aperta per più di N secondi il condizionatore va in pausa e riparte quando si richiude.
+- **Protezione del compressore**: tempo minimo acceso/spento configurabile.
+- **Preset** Casa / Fuori / Notte e temperature desiderate ricordate separatamente per caldo e freddo.
+- **Card grafica** `custom:virtual-conditioner-card` registrata automaticamente in tutte le dashboard, con editor visuale. Non serve aggiungere risorse a mano.
+
+## Requisiti
+
+- Home Assistant 2025.2 o successivo (testato su 2026.10).
+- Un'entità `remote` che supporti `remote.send_command`. Per l'apprendimento guidato deve supportare anche `remote.learn_command`: Broadlink va benissimo, e con Broadlink i codici appresi vengono anche verificati e proposti in elenco.
+- Un sensore di temperatura della stanza. Facoltativi: sensore di umidità, sensore di funzionamento (aletta), sensori finestra.
+
+## Installazione
+
+### HACS (consigliata)
+
+1. HACS → menu ⋮ → **Repository personalizzati** → aggiungi l'URL di questo repository, categoria **Integrazione**.
+2. Cerca **Virtual Conditioner**, installalo e **riavvia Home Assistant**.
+
+### Manuale
+
+Copia la cartella `custom_components/virtual_conditioner` dentro `config/custom_components/` e riavvia Home Assistant.
+
+## Configurazione
+
+**Impostazioni → Dispositivi e servizi → Aggiungi integrazione → Virtual Conditioner.**
+
+1. **Dispositivi**: nome, telecomando IR, sensore di temperatura, eventuali sensori di umidità, di funzionamento e delle finestre, e le modalità supportate.
+2. **Codici IR**, in due modi:
+   - **Apprendimento guidato**: per ogni comando ti spiega come preparare il telecomando originale, mette il Broadlink in ascolto (30 secondi), verifica che il codice sia arrivato e ti permette di **provarlo subito sul condizionatore** prima di passare al successivo. I comandi "rapido" sono facoltativi e si possono saltare.
+   - **Codici già appresi**: sceglie i comandi già salvati sul telecomando da un elenco, con i campi precompilati quando i nomi lo suggeriscono (es. `CondizionatoreSu/Normale`, `CondizionatoreSuCaldo/Rapido`, `CondizionatoreSu/Spegni`).
+
+I comandi necessari sono:
+
+| Funzione | Quando viene usato |
+|---|---|
+| Freddo – normale | raffreddamento vicino alla temperatura desiderata |
+| Freddo – rapido *(facoltativo)* | stanza molto più calda del desiderato |
+| Caldo – normale | riscaldamento vicino alla temperatura desiderata |
+| Caldo – rapido *(facoltativo)* | stanza molto più fredda del desiderato |
+| Spegnimento | spegnere il condizionatore |
+
+> **Perché pochi codici bastano:** i telecomandi dei condizionatori inviano ogni volta lo *stato completo* (modalità, temperatura, ventola). Un codice "Freddo 24°C ventola auto" riporta sempre il condizionatore esattamente in quello stato.
+
+Dopo l'installazione, **Configura** sull'integrazione permette di cambiare le impostazioni del termostato, i sensori e le modalità, e di riapprendere o cambiare i codici IR.
+
+### Impostazioni del termostato
+
+| Opzione | Default | Significato |
+|---|---|---|
+| Tolleranza fredda / calda | 0,3 °C | isteresi attorno alla temperatura desiderata |
+| Tempo minimo acceso/spento | 5 min | protegge il compressore |
+| Rapido se la differenza supera | 1,5 °C | soglia per il codice rapido (con ventola Auto) |
+| Attesa conferma | 90 s | tempo concesso al sensore di funzionamento per confermare |
+| Tentativi di reinvio | 2 | reinvii prima di segnalare un problema |
+| Ritardo finestra aperta | 30 s | evita pause per aperture brevi |
+| Fuori casa / Notte | 28/16 °C, 26/18 °C | temperature dei preset (freddo/caldo) |
+| Segui il telecomando originale | sì | si adegua agli spegnimenti/accensioni manuali |
+
+## La card
+
+Viene caricata automaticamente: aggiungi una scheda e cerca **Virtual Conditioner**, oppure in YAML:
+
+```yaml
+type: custom:virtual-conditioner-card
+entity: climate.soggiorno
+name: Soggiorno   # facoltativo
+```
+
+Mostra la temperatura e l'umidità della stanza, la temperatura desiderata (o l'intervallo in modalità Auto), le modalità, il livello di potenza, i preset, lo stato dell'aletta e gli avvisi (finestra aperta, condizionatore che non risponde, con il pulsante **Reinvia**). I tocchi ripetuti su +/− vengono raggruppati in un solo comando, quindi in un solo bip.
+
+La card viene registrata quando l'integrazione si carica: dopo l'installazione da HACS riavvia, aggiungi l'integrazione e ricarica la pagina.
+
+## Servizi
+
+| Servizio | Uso |
+|---|---|
+| `virtual_conditioner.resend_command` | reinvia il codice corrispondente allo stato attuale |
+| `virtual_conditioner.set_actual_state` | comunica al termostato cosa sta facendo davvero il condizionatore, senza inviare nulla (utile senza sensore di funzionamento, dopo aver usato il telecomando originale) |
+
+Attributi utili per le automazioni: `running`, `running_mode`, `power_level`, `feedback`, `window_open`, `problem`, `last_command`, `decision`.
+
+## Migrare da un termostato fatto in YAML
+
+Se oggi il condizionatore è gestito con `generic_thermostat` o `dual_smart_thermostat`, più switch template e uno script che invia i codici IR:
+
+1. Installa l'integrazione e aggiungi un climatizzatore scegliendo **Usa i codici già appresi**: i comandi che hai già salvato sul Broadlink compaiono in elenco e, se i nomi lo suggeriscono (es. `Condizionatore/Normale`, `…/Rapido`, `…/Spegni`), i campi sono già compilati.
+2. Se hai un sensore che dice se il condizionatore è acceso (contatto sull'aletta, presa con misura di consumo…), sceglilo come **sensore di funzionamento**.
+3. Prova il nuovo termostato dalla card. Finché esistono entrambi, **non accendere i due termostati insieme** sullo stesso condizionatore.
+4. Rimuovi il vecchio termostato, gli switch template, lo script e le automazioni collegate, poi riavvia.
+5. Per mantenere lo stesso ID (es. `climate.condizionatore`), dopo aver rimosso il vecchio rinomina l'ID dell'entità nuova da *Impostazioni → Entità*; altrimenti aggiorna automazioni e dashboard.
+
+## Sviluppo
+
+```bash
+uv venv .venv && uv pip install --python .venv/bin/python -r requirements_test.txt
+.venv/bin/python -m pytest
+```
+
+Istanza di sviluppo locale, con un finto Broadlink che apprende i codici e simula l'aletta:
+
+```bash
+.venv/bin/hass -c dev/config
+```
+
+Poi apri http://localhost:8124. I testi dell'interfaccia si generano con `python3 scripts/build_translations.py`.

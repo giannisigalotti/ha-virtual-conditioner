@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+.DS_Store
+# local dev instance state (keeps only the YAML and the fake remote)
+dev/config/*
+!dev/config/configuration.yaml
+!dev/config/custom_components/
+dev/config/custom_components/virtual_conditioner
+.ruff_cache/
+.DS_Store

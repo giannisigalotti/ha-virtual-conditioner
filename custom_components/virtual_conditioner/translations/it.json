@@ -1,0 +1,293 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nuovo climatizzatore virtuale",
+        "description": "Scegli i dispositivi che compongono il tuo climatizzatore. Nel passo successivo configurerai i codici a infrarossi.",
+        "data": {
+          "name": "Nome",
+          "remote": "Telecomando IR (es. Broadlink)",
+          "temperature_sensor": "Sensore temperatura della stanza",
+          "humidity_sensor": "Sensore umidità della stanza (facoltativo)",
+          "feedback_sensor": "Sensore di funzionamento (facoltativo)",
+          "window_sensors": "Sensori finestre / porte (facoltativi)",
+          "hvac_modes": "Modalità supportate"
+        },
+        "data_description": {
+          "remote": "L'entità remote che invia (e apprende) i codici a infrarossi.",
+          "feedback_sensor": "Un sensore che è ON mentre il condizionatore sta davvero funzionando, ad esempio un contatto sull'aletta. Serve a confermare ogni comando e a reinviarlo se non ha funzionato.",
+          "window_sensors": "Finché uno di questi è aperto il condizionatore viene spento."
+        }
+      },
+      "codes": {
+        "title": "Codici a infrarossi",
+        "description": "Il termostato ha bisogno di alcuni codici IR del telecomando originale (uno per modalità e livello di potenza, più lo spegnimento). Come vuoi fornirli?",
+        "menu_options": {
+          "codes_learn": "Apprendili adesso, passo passo (guidato)",
+          "codes_existing": "Usa i codici già appresi sul telecomando"
+        }
+      },
+      "codes_existing": {
+        "title": "Scegli i codici già appresi",
+        "description": "Trovati **{found}** comandi su `{remote}`. Scegli un comando per ogni funzione, oppure scrivilo come `device/comando`. Dove i nomi lo suggeriscono i campi sono già compilati: controllali.",
+        "data": {
+          "cool_normal": "Freddo – normale",
+          "cool_boost": "Freddo – rapido (facoltativo)",
+          "heat_normal": "Caldo – normale",
+          "heat_boost": "Caldo – rapido (facoltativo)",
+          "off": "Spegnimento"
+        }
+      },
+      "codes_learn": {
+        "title": "Apprendimento guidato",
+        "description": "I codici verranno salvati su `{remote}` con questo nome di device. Tieni a portata di mano il telecomando originale e mettiti vicino al trasmettitore IR.",
+        "data": {
+          "ir_device": "Nome del device sul telecomando"
+        }
+      },
+      "learn_prepare": {
+        "title": "Apprendi un codice IR",
+        "description": "**Comando {step} di {total}: {slot}**\n\n{instructions}\n\nQuando sei pronto scegli **Avvia apprendimento**: avrai 30 secondi per puntare il telecomando originale verso il trasmettitore IR (a 5-10 cm) e premere il tasto.",
+        "menu_options": {
+          "learn_start": "Avvia apprendimento",
+          "learn_skip": "Salta questo comando"
+        }
+      },
+      "learn_start": {
+        "title": "Apprendimento in corso"
+      },
+      "learn_failed": {
+        "title": "Nessun codice ricevuto",
+        "description": "Non è arrivato nessun codice per **{slot}**. Avvicina il telecomando al trasmettitore IR, controlla le pile e riprova.",
+        "menu_options": {
+          "learn_start": "Riprova",
+          "learn_skip": "Salta questo comando"
+        }
+      },
+      "learn_ok": {
+        "title": "Codice appreso",
+        "description": "**{slot}**\n\n{status}\n\nSalvato come `{device}/{command}`. Puoi inviarlo subito per controllare che il condizionatore risponda come previsto.",
+        "menu_options": {
+          "learn_test": "Provalo sul condizionatore",
+          "learn_next": "Funziona, avanti",
+          "learn_start": "Apprendilo di nuovo"
+        }
+      },
+      "learn_tested": {
+        "title": "Ha funzionato?",
+        "description": "Il codice **{slot}** è stato inviato. Il condizionatore ha risposto come previsto (bip, modalità, temperatura)?",
+        "menu_options": {
+          "learn_next": "Funziona, avanti",
+          "learn_test": "Invia di nuovo",
+          "learn_start": "Apprendilo di nuovo"
+        }
+      },
+      "learn_test_failed": {
+        "title": "Invio non riuscito",
+        "description": "Non è stato possibile inviare il comando: {error}",
+        "menu_options": {
+          "learn_next": "Prosegui comunque",
+          "learn_test": "Invia di nuovo",
+          "learn_start": "Apprendilo di nuovo"
+        }
+      }
+    },
+    "progress": {
+      "learning": "**{slot}**\n\nPunta il telecomando originale verso il trasmettitore IR e premi il tasto adesso (30 secondi)...\n\n{instructions}"
+    },
+    "error": {
+      "no_modes": "Seleziona almeno una modalità.",
+      "entity_not_found": "Entità non trovata.",
+      "required": "Questo comando è obbligatorio.",
+      "invalid_command": "Usa il formato device/comando.",
+      "unknown_command": "Questo comando non è salvato sul telecomando."
+    },
+    "abort": {}
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Climatizzatore virtuale",
+        "menu_options": {
+          "settings": "Impostazioni del termostato",
+          "sensors": "Telecomando, sensori e modalità",
+          "codes": "Codici IR (riapprendi / modifica)"
+        }
+      },
+      "settings": {
+        "title": "Impostazioni del termostato",
+        "data": {
+          "min_temp": "Temperatura minima impostabile",
+          "max_temp": "Temperatura massima impostabile",
+          "target_temp_step": "Passo della temperatura",
+          "cold_tolerance": "Tolleranza fredda",
+          "hot_tolerance": "Tolleranza calda",
+          "min_cycle_minutes": "Tempo minimo acceso/spento",
+          "boost_delta": "Rapido se la differenza supera",
+          "feedback_timeout": "Attesa conferma",
+          "feedback_retries": "Tentativi di reinvio",
+          "window_delay": "Ritardo finestra aperta",
+          "away_cool": "Fuori casa – freddo",
+          "away_heat": "Fuori casa – caldo",
+          "sleep_cool": "Notte – freddo",
+          "sleep_heat": "Notte – caldo",
+          "follow_remote": "Segui il telecomando originale"
+        },
+        "data_description": {
+          "cold_tolerance": "Il raffreddamento si ferma a questa distanza sotto la temperatura desiderata; il riscaldamento parte a questa distanza sotto.",
+          "hot_tolerance": "Il raffreddamento parte a questa distanza sopra la temperatura desiderata; il riscaldamento si ferma a questa distanza sopra.",
+          "min_cycle_minutes": "Evita che il compressore si accenda e si spenga troppo spesso.",
+          "boost_delta": "Con ventola Auto, il codice rapido viene usato finché la stanza è più lontana di così dalla temperatura desiderata.",
+          "feedback_timeout": "Quanto tempo ha il sensore di funzionamento per confermare un comando prima che venga reinviato.",
+          "follow_remote": "Se il sensore di funzionamento vede il condizionatore spento (o acceso) con il telecomando originale, il termostato si adegua invece di contrastarlo."
+        }
+      },
+      "sensors": {
+        "title": "Telecomando, sensori e modalità",
+        "data": {
+          "remote": "Telecomando IR (es. Broadlink)",
+          "temperature_sensor": "Sensore temperatura della stanza",
+          "humidity_sensor": "Sensore umidità della stanza (facoltativo)",
+          "feedback_sensor": "Sensore di funzionamento (facoltativo)",
+          "window_sensors": "Sensori finestre / porte (facoltativi)",
+          "hvac_modes": "Modalità supportate"
+        },
+        "data_description": {
+          "remote": "L'entità remote che invia (e apprende) i codici a infrarossi.",
+          "feedback_sensor": "Un sensore che è ON mentre il condizionatore sta davvero funzionando, ad esempio un contatto sull'aletta. Serve a confermare ogni comando e a reinviarlo se non ha funzionato.",
+          "window_sensors": "Finché uno di questi è aperto il condizionatore viene spento."
+        }
+      },
+      "codes": {
+        "title": "Codici a infrarossi",
+        "description": "Il termostato ha bisogno di alcuni codici IR del telecomando originale (uno per modalità e livello di potenza, più lo spegnimento). Come vuoi fornirli?",
+        "menu_options": {
+          "codes_learn": "Apprendili adesso, passo passo (guidato)",
+          "codes_existing": "Usa i codici già appresi sul telecomando"
+        }
+      },
+      "codes_existing": {
+        "title": "Scegli i codici già appresi",
+        "description": "Trovati **{found}** comandi su `{remote}`. Scegli un comando per ogni funzione, oppure scrivilo come `device/comando`. Dove i nomi lo suggeriscono i campi sono già compilati: controllali.",
+        "data": {
+          "cool_normal": "Freddo – normale",
+          "cool_boost": "Freddo – rapido (facoltativo)",
+          "heat_normal": "Caldo – normale",
+          "heat_boost": "Caldo – rapido (facoltativo)",
+          "off": "Spegnimento"
+        }
+      },
+      "codes_learn": {
+        "title": "Apprendimento guidato",
+        "description": "I codici verranno salvati su `{remote}` con questo nome di device. Tieni a portata di mano il telecomando originale e mettiti vicino al trasmettitore IR.",
+        "data": {
+          "ir_device": "Nome del device sul telecomando"
+        }
+      },
+      "learn_prepare": {
+        "title": "Apprendi un codice IR",
+        "description": "**Comando {step} di {total}: {slot}**\n\n{instructions}\n\nQuando sei pronto scegli **Avvia apprendimento**: avrai 30 secondi per puntare il telecomando originale verso il trasmettitore IR (a 5-10 cm) e premere il tasto.",
+        "menu_options": {
+          "learn_start": "Avvia apprendimento",
+          "learn_skip": "Salta questo comando"
+        }
+      },
+      "learn_start": {
+        "title": "Apprendimento in corso"
+      },
+      "learn_failed": {
+        "title": "Nessun codice ricevuto",
+        "description": "Non è arrivato nessun codice per **{slot}**. Avvicina il telecomando al trasmettitore IR, controlla le pile e riprova.",
+        "menu_options": {
+          "learn_start": "Riprova",
+          "learn_skip": "Salta questo comando"
+        }
+      },
+      "learn_ok": {
+        "title": "Codice appreso",
+        "description": "**{slot}**\n\n{status}\n\nSalvato come `{device}/{command}`. Puoi inviarlo subito per controllare che il condizionatore risponda come previsto.",
+        "menu_options": {
+          "learn_test": "Provalo sul condizionatore",
+          "learn_next": "Funziona, avanti",
+          "learn_start": "Apprendilo di nuovo"
+        }
+      },
+      "learn_tested": {
+        "title": "Ha funzionato?",
+        "description": "Il codice **{slot}** è stato inviato. Il condizionatore ha risposto come previsto (bip, modalità, temperatura)?",
+        "menu_options": {
+          "learn_next": "Funziona, avanti",
+          "learn_test": "Invia di nuovo",
+          "learn_start": "Apprendilo di nuovo"
+        }
+      },
+      "learn_test_failed": {
+        "title": "Invio non riuscito",
+        "description": "Non è stato possibile inviare il comando: {error}",
+        "menu_options": {
+          "learn_next": "Prosegui comunque",
+          "learn_test": "Invia di nuovo",
+          "learn_start": "Apprendilo di nuovo"
+        }
+      }
+    },
+    "progress": {
+      "learning": "**{slot}**\n\nPunta il telecomando originale verso il trasmettitore IR e premi il tasto adesso (30 secondi)...\n\n{instructions}"
+    },
+    "error": {
+      "no_modes": "Seleziona almeno una modalità.",
+      "entity_not_found": "Entità non trovata.",
+      "required": "Questo comando è obbligatorio.",
+      "invalid_command": "Usa il formato device/comando.",
+      "unknown_command": "Questo comando non è salvato sul telecomando."
+    }
+  },
+  "selector": {
+    "hvac_modes": {
+      "options": {
+        "cool": "Freddo",
+        "heat": "Caldo"
+      }
+    }
+  },
+  "entity": {
+    "climate": {
+      "virtual_conditioner": {
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "auto": "Auto",
+              "normal": "Normale",
+              "boost": "Rapido"
+            }
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "problem": {
+        "name": "Problema"
+      }
+    }
+  },
+  "services": {
+    "resend_command": {
+      "name": "Reinvia comando IR",
+      "description": "Invia di nuovo il comando a infrarossi corrispondente allo stato attuale."
+    },
+    "set_actual_state": {
+      "name": "Imposta stato reale",
+      "description": "Comunica al termostato cosa sta facendo davvero il condizionatore, senza inviare nulla. Utile dopo aver usato il telecomando originale se non c'è un sensore di funzionamento.",
+      "fields": {
+        "running": {
+          "name": "In funzione",
+          "description": "Se il condizionatore è in funzione."
+        },
+        "mode": {
+          "name": "Modalità",
+          "description": "Modalità in cui sta funzionando."
+        }
+      }
+    }
+  }
+}

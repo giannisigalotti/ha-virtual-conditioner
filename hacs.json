@@ -1,0 +1,5 @@
+{
+  "name": "Virtual Conditioner",
+  "render_readme": true,
+  "homeassistant": "2025.2.0"
+}

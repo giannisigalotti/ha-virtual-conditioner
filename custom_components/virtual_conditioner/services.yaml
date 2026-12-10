@@ -1,0 +1,23 @@
+resend_command:
+  target:
+    entity:
+      integration: virtual_conditioner
+      domain: climate
+
+set_actual_state:
+  target:
+    entity:
+      integration: virtual_conditioner
+      domain: climate
+  fields:
+    running:
+      required: true
+      selector:
+        boolean:
+    mode:
+      required: false
+      selector:
+        select:
+          options:
+            - cool
+            - heat

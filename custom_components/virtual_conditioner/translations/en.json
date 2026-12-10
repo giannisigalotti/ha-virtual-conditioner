@@ -1,0 +1,293 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "New virtual air conditioner",
+        "description": "Choose the devices that make up your air conditioner. Next, you will set up the infrared codes.",
+        "data": {
+          "name": "Name",
+          "remote": "IR remote (e.g. Broadlink)",
+          "temperature_sensor": "Room temperature sensor",
+          "humidity_sensor": "Room humidity sensor (optional)",
+          "feedback_sensor": "Unit running sensor (optional)",
+          "window_sensors": "Window / door sensors (optional)",
+          "hvac_modes": "Supported modes"
+        },
+        "data_description": {
+          "remote": "The remote entity that sends (and learns) the infrared codes.",
+          "feedback_sensor": "A sensor that is ON while the unit is really running, e.g. a contact sensor on the air flap. Used to confirm each command and resend it if needed.",
+          "window_sensors": "While any of these is open, the air conditioner is switched off."
+        }
+      },
+      "codes": {
+        "title": "Infrared codes",
+        "description": "The thermostat needs a few infrared codes from your original remote (one per mode and power level, plus power off). How do you want to provide them?",
+        "menu_options": {
+          "codes_learn": "Learn them now, step by step (guided)",
+          "codes_existing": "Use codes already learned on the remote"
+        }
+      },
+      "codes_existing": {
+        "title": "Choose the learned codes",
+        "description": "Found **{found}** commands on `{remote}`. Pick a command for each function, or type one as `device/command`. Suggestions are pre-filled when the names look right: check them.",
+        "data": {
+          "cool_normal": "Cool – normal",
+          "cool_boost": "Cool – boost (optional)",
+          "heat_normal": "Heat – normal",
+          "heat_boost": "Heat – boost (optional)",
+          "off": "Power off"
+        }
+      },
+      "codes_learn": {
+        "title": "Guided learning",
+        "description": "The codes will be stored on `{remote}` under this device name. Keep the original remote at hand and stand close to the IR blaster.",
+        "data": {
+          "ir_device": "Device name on the remote"
+        }
+      },
+      "learn_prepare": {
+        "title": "Learn an infrared code",
+        "description": "**Command {step} of {total}: {slot}**\n\n{instructions}\n\nWhen ready, choose **Start learning**: you will have 30 seconds to point the original remote at the IR blaster (5–10 cm) and press the button.",
+        "menu_options": {
+          "learn_start": "Start learning",
+          "learn_skip": "Skip this command"
+        }
+      },
+      "learn_start": {
+        "title": "Learning in progress"
+      },
+      "learn_failed": {
+        "title": "No code received",
+        "description": "Nothing was received for **{slot}**. Move the remote closer to the IR blaster, check that the remote has batteries and try again.",
+        "menu_options": {
+          "learn_start": "Try again",
+          "learn_skip": "Skip this command"
+        }
+      },
+      "learn_ok": {
+        "title": "Code learned",
+        "description": "**{slot}**\n\n{status}\n\nStored as `{device}/{command}`. You can send it now to check that the air conditioner reacts as expected.",
+        "menu_options": {
+          "learn_test": "Test it on the air conditioner",
+          "learn_next": "It works, continue",
+          "learn_start": "Learn it again"
+        }
+      },
+      "learn_tested": {
+        "title": "Did it work?",
+        "description": "The code for **{slot}** was sent. Did the air conditioner react as expected (beep, mode, temperature)?",
+        "menu_options": {
+          "learn_next": "It works, continue",
+          "learn_test": "Send again",
+          "learn_start": "Learn it again"
+        }
+      },
+      "learn_test_failed": {
+        "title": "Sending failed",
+        "description": "The command could not be sent: {error}",
+        "menu_options": {
+          "learn_next": "Continue anyway",
+          "learn_test": "Send again",
+          "learn_start": "Learn it again"
+        }
+      }
+    },
+    "progress": {
+      "learning": "**{slot}**\n\nPoint the original remote at the IR blaster and press the button now (30 seconds)...\n\n{instructions}"
+    },
+    "error": {
+      "no_modes": "Select at least one mode.",
+      "entity_not_found": "Entity not found.",
+      "required": "This command is required.",
+      "invalid_command": "Use the format device/command.",
+      "unknown_command": "This command is not stored on the remote."
+    },
+    "abort": {}
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Virtual air conditioner",
+        "menu_options": {
+          "settings": "Thermostat settings",
+          "sensors": "Remote, sensors and modes",
+          "codes": "Infrared codes (learn again / change)"
+        }
+      },
+      "settings": {
+        "title": "Thermostat settings",
+        "data": {
+          "min_temp": "Minimum target",
+          "max_temp": "Maximum target",
+          "target_temp_step": "Target step",
+          "cold_tolerance": "Cold tolerance",
+          "hot_tolerance": "Hot tolerance",
+          "min_cycle_minutes": "Minimum on/off time",
+          "boost_delta": "Boost when farther than",
+          "feedback_timeout": "Wait for confirmation",
+          "feedback_retries": "Resend attempts",
+          "window_delay": "Window open delay",
+          "away_cool": "Away – cool target",
+          "away_heat": "Away – heat target",
+          "sleep_cool": "Sleep – cool target",
+          "sleep_heat": "Sleep – heat target",
+          "follow_remote": "Follow the original remote"
+        },
+        "data_description": {
+          "cold_tolerance": "Cooling stops this much below the target; heating starts this much below it.",
+          "hot_tolerance": "Cooling starts this much above the target; heating stops this much above it.",
+          "min_cycle_minutes": "Protects the compressor from switching on and off too often.",
+          "boost_delta": "With fan mode Auto, the boost code is used while the room is this far from the target.",
+          "feedback_timeout": "How long the running sensor has to confirm a command before it is resent.",
+          "follow_remote": "If the running sensor sees the unit switched off (or on) with the original remote, set the thermostat accordingly instead of fighting it."
+        }
+      },
+      "sensors": {
+        "title": "Remote, sensors and modes",
+        "data": {
+          "remote": "IR remote (e.g. Broadlink)",
+          "temperature_sensor": "Room temperature sensor",
+          "humidity_sensor": "Room humidity sensor (optional)",
+          "feedback_sensor": "Unit running sensor (optional)",
+          "window_sensors": "Window / door sensors (optional)",
+          "hvac_modes": "Supported modes"
+        },
+        "data_description": {
+          "remote": "The remote entity that sends (and learns) the infrared codes.",
+          "feedback_sensor": "A sensor that is ON while the unit is really running, e.g. a contact sensor on the air flap. Used to confirm each command and resend it if needed.",
+          "window_sensors": "While any of these is open, the air conditioner is switched off."
+        }
+      },
+      "codes": {
+        "title": "Infrared codes",
+        "description": "The thermostat needs a few infrared codes from your original remote (one per mode and power level, plus power off). How do you want to provide them?",
+        "menu_options": {
+          "codes_learn": "Learn them now, step by step (guided)",
+          "codes_existing": "Use codes already learned on the remote"
+        }
+      },
+      "codes_existing": {
+        "title": "Choose the learned codes",
+        "description": "Found **{found}** commands on `{remote}`. Pick a command for each function, or type one as `device/command`. Suggestions are pre-filled when the names look right: check them.",
+        "data": {
+          "cool_normal": "Cool – normal",
+          "cool_boost": "Cool – boost (optional)",
+          "heat_normal": "Heat – normal",
+          "heat_boost": "Heat – boost (optional)",
+          "off": "Power off"
+        }
+      },
+      "codes_learn": {
+        "title": "Guided learning",
+        "description": "The codes will be stored on `{remote}` under this device name. Keep the original remote at hand and stand close to the IR blaster.",
+        "data": {
+          "ir_device": "Device name on the remote"
+        }
+      },
+      "learn_prepare": {
+        "title": "Learn an infrared code",
+        "description": "**Command {step} of {total}: {slot}**\n\n{instructions}\n\nWhen ready, choose **Start learning**: you will have 30 seconds to point the original remote at the IR blaster (5–10 cm) and press the button.",
+        "menu_options": {
+          "learn_start": "Start learning",
+          "learn_skip": "Skip this command"
+        }
+      },
+      "learn_start": {
+        "title": "Learning in progress"
+      },
+      "learn_failed": {
+        "title": "No code received",
+        "description": "Nothing was received for **{slot}**. Move the remote closer to the IR blaster, check that the remote has batteries and try again.",
+        "menu_options": {
+          "learn_start": "Try again",
+          "learn_skip": "Skip this command"
+        }
+      },
+      "learn_ok": {
+        "title": "Code learned",
+        "description": "**{slot}**\n\n{status}\n\nStored as `{device}/{command}`. You can send it now to check that the air conditioner reacts as expected.",
+        "menu_options": {
+          "learn_test": "Test it on the air conditioner",
+          "learn_next": "It works, continue",
+          "learn_start": "Learn it again"
+        }
+      },
+      "learn_tested": {
+        "title": "Did it work?",
+        "description": "The code for **{slot}** was sent. Did the air conditioner react as expected (beep, mode, temperature)?",
+        "menu_options": {
+          "learn_next": "It works, continue",
+          "learn_test": "Send again",
+          "learn_start": "Learn it again"
+        }
+      },
+      "learn_test_failed": {
+        "title": "Sending failed",
+        "description": "The command could not be sent: {error}",
+        "menu_options": {
+          "learn_next": "Continue anyway",
+          "learn_test": "Send again",
+          "learn_start": "Learn it again"
+        }
+      }
+    },
+    "progress": {
+      "learning": "**{slot}**\n\nPoint the original remote at the IR blaster and press the button now (30 seconds)...\n\n{instructions}"
+    },
+    "error": {
+      "no_modes": "Select at least one mode.",
+      "entity_not_found": "Entity not found.",
+      "required": "This command is required.",
+      "invalid_command": "Use the format device/command.",
+      "unknown_command": "This command is not stored on the remote."
+    }
+  },
+  "selector": {
+    "hvac_modes": {
+      "options": {
+        "cool": "Cool",
+        "heat": "Heat"
+      }
+    }
+  },
+  "entity": {
+    "climate": {
+      "virtual_conditioner": {
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "auto": "Auto",
+              "normal": "Normal",
+              "boost": "Boost"
+            }
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "problem": {
+        "name": "Problem"
+      }
+    }
+  },
+  "services": {
+    "resend_command": {
+      "name": "Resend IR command",
+      "description": "Sends again the infrared command matching the current state."
+    },
+    "set_actual_state": {
+      "name": "Set actual state",
+      "description": "Tells the thermostat what the unit is really doing, without sending anything. Useful after using the original remote when there is no running sensor.",
+      "fields": {
+        "running": {
+          "name": "Running",
+          "description": "Whether the unit is running."
+        },
+        "mode": {
+          "name": "Mode",
+          "description": "Mode the unit is running in."
+        }
+      }
+    }
+  }
+}

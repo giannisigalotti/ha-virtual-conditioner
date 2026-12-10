@@ -1,0 +1,58 @@
+# Minimal Home Assistant for developing virtual_conditioner.
+# Run: .venv/bin/hass -c dev/config   (then open http://localhost:8124)
+homeassistant:
+  name: Dev Virtual Conditioner
+  unit_system: metric
+  time_zone: Europe/Rome
+  country: IT
+  currency: EUR
+  language: it
+  latitude: 41.9
+  longitude: 12.5
+
+http:
+  server_port: 8124
+frontend:
+config:
+history:
+logbook:
+logger:
+  default: warning
+  logs:
+    custom_components.virtual_conditioner: debug
+    custom_components.fake_broadlink: debug
+
+# Simulated room: drag the slider to change the temperature.
+input_number:
+  room_temperature:
+    name: Temperatura stanza (simulata)
+    min: 10
+    max: 35
+    step: 0.1
+    initial: 26
+    mode: slider
+input_boolean:
+  window:
+    name: Finestra (simulata)
+
+template:
+  - sensor:
+      - name: Temperatura soggiorno
+        unique_id: dev_temp
+        device_class: temperature
+        unit_of_measurement: "°C"
+        state: "{{ states('input_number.room_temperature') }}"
+      - name: Umidita soggiorno
+        unique_id: dev_hum
+        device_class: humidity
+        unit_of_measurement: "%"
+        state: "55"
+  - binary_sensor:
+      - name: Finestra soggiorno
+        unique_id: dev_window
+        device_class: window
+        state: "{{ is_state('input_boolean.window', 'on') }}"
+
+# Fake IR blaster that also simulates the air conditioner flap.
+remote:
+  - platform: fake_broadlink
