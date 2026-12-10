@@ -40,6 +40,7 @@ T = {
             "cool_boost": "Cool – boost (optional)",
             "heat_normal": "Heat – normal",
             "heat_boost": "Heat – boost (optional)",
+            "powerful": "Max power – Powerful/Turbo (optional)",
             "off": "Power off",
         },
         "learn_title": "Guided learning",
@@ -96,6 +97,8 @@ T = {
             "sleep_cool": "Sleep – cool target",
             "sleep_heat": "Sleep – heat target",
             "follow_remote": "Follow the original remote",
+            "powerful_interval": "Max power – resend every",
+            "powerful_until_target": "Max power – stop at the target",
         },
         "settings_desc": {
             "cold_tolerance": "Cooling stops this much below the target; heating starts this much below it.",
@@ -104,9 +107,12 @@ T = {
             "boost_delta": "With fan mode Auto, the boost code is used while the room is this far from the target.",
             "feedback_timeout": "How long the running sensor has to confirm a command before it is resent.",
             "follow_remote": "If the running sensor sees the unit switched off (or on) with the original remote, set the thermostat accordingly instead of fighting it.",
+            "powerful_interval": "Many units leave their Powerful/Turbo mode after some minutes. While the Max power preset is on, the command is sent again this often (0 = only once). On units where the button toggles, use a value longer than the unit's own Powerful duration.",
+            "powerful_until_target": "When the room reaches the target, Max power ends and normal regulation resumes. If off, Max power keeps the unit running until you change preset.",
         },
         "entity": {
             "climate_fan": {"auto": "Auto", "normal": "Normal", "boost": "Boost"},
+            "climate_preset": {"boost": "Max power"},
             "problem": "Problem",
         },
         "services": {
@@ -151,6 +157,7 @@ T = {
             "cool_boost": "Freddo – rapido (facoltativo)",
             "heat_normal": "Caldo – normale",
             "heat_boost": "Caldo – rapido (facoltativo)",
+            "powerful": "Massima potenza – Powerful/Turbo (facoltativo)",
             "off": "Spegnimento",
         },
         "learn_title": "Apprendimento guidato",
@@ -207,6 +214,8 @@ T = {
             "sleep_cool": "Notte – freddo",
             "sleep_heat": "Notte – caldo",
             "follow_remote": "Segui il telecomando originale",
+            "powerful_interval": "Massima potenza – reinvia ogni",
+            "powerful_until_target": "Massima potenza – fermati alla temperatura desiderata",
         },
         "settings_desc": {
             "cold_tolerance": "Il raffreddamento si ferma a questa distanza sotto la temperatura desiderata; il riscaldamento parte a questa distanza sotto.",
@@ -215,9 +224,12 @@ T = {
             "boost_delta": "Con ventola Auto, il codice rapido viene usato finché la stanza è più lontana di così dalla temperatura desiderata.",
             "feedback_timeout": "Quanto tempo ha il sensore di funzionamento per confermare un comando prima che venga reinviato.",
             "follow_remote": "Se il sensore di funzionamento vede il condizionatore spento (o acceso) con il telecomando originale, il termostato si adegua invece di contrastarlo.",
+            "powerful_interval": "Molti condizionatori escono dalla modalità Powerful/Turbo dopo qualche minuto. Finché il profilo Massima potenza è attivo, il comando viene rimandato con questa frequenza (0 = una sola volta). Se sul tuo condizionatore il tasto accende e spegne, usa un tempo più lungo della durata del suo Powerful.",
+            "powerful_until_target": "Quando la stanza arriva alla temperatura desiderata, la massima potenza finisce e il termostato riprende a regolare normalmente. Se disattivato, resta a palla finché non cambi profilo.",
         },
         "entity": {
             "climate_fan": {"auto": "Auto", "normal": "Normale", "boost": "Rapido"},
+            "climate_preset": {"boost": "Massima potenza"},
             "problem": "Problema",
         },
         "services": {
@@ -345,6 +357,7 @@ def build(t: dict) -> dict:
                 "virtual_conditioner": {
                     "state_attributes": {
                         "fan_mode": {"state": t["entity"]["climate_fan"]},
+                        "preset_mode": {"state": t["entity"]["climate_preset"]},
                     }
                 }
             },

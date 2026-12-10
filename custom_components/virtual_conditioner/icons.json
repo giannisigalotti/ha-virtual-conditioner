@@ -1,0 +1,35 @@
+{
+  "entity": {
+    "climate": {
+      "virtual_conditioner": {
+        "state_attributes": {
+          "fan_mode": {
+            "default": "mdi:fan",
+            "state": {
+              "auto": "mdi:fan-auto",
+              "normal": "mdi:fan-speed-1",
+              "boost": "mdi:fan-speed-3"
+            }
+          },
+          "preset_mode": {
+            "default": "mdi:home",
+            "state": {
+              "none": "mdi:home",
+              "away": "mdi:account-arrow-right",
+              "sleep": "mdi:bed",
+              "boost": "mdi:rocket-launch"
+            }
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "resend_command": {
+      "service": "mdi:remote"
+    },
+    "set_actual_state": {
+      "service": "mdi:air-conditioner"
+    }
+  }
+}

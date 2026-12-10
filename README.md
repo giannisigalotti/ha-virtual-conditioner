@@ -16,8 +16,9 @@ A Home Assistant integration that turns an **infrared-controlled air conditioner
 - **Follows the original remote**: if the unit is switched off (or on) by hand, the thermostat adopts the change instead of fighting it.
 - **Windows and doors**: when a window stays open longer than N seconds the unit pauses, and it resumes when the window closes.
 - **Compressor protection**: configurable minimum on/off time.
+- **Max power** preset for units with a *Powerful / Turbo / Jet* button. That mode usually switches itself off after some minutes, so the command is **resent periodically** (every 30 minutes by default). By default max power ends when the room reaches the target.
 - **Presets** Home / Away / Sleep, with separate remembered targets for heating and cooling.
-- **Dashboard card** `custom:virtual-conditioner-card`, registered automatically on every dashboard and shipped with a visual editor. No resources to add by hand.
+- **Dashboard card** `custom:virtual-conditioner-card`: Home Assistant's own thermostat dial, plus a status line for the flap, power level, max power, open windows and problems. It is registered automatically on every dashboard and has a visual editor. No resources to add by hand.
 
 ## Requirements
 
@@ -53,6 +54,7 @@ The commands are:
 | Cool – boost *(optional)* | the room is much warmer than the target |
 | Heat – normal | heating close to the target |
 | Heat – boost *(optional)* | the room is much colder than the target |
+| Max power – Powerful/Turbo *(optional)* | the **Max power** preset; sent on top of the mode code |
 | Power off | switching the unit off |
 
 > **Why a few codes are enough:** air conditioner remotes send the *whole state* every time (mode, temperature, fan). A "Cool 24 °C fan auto" code always puts the unit back in exactly that state.
@@ -71,6 +73,8 @@ After setup, **Configure** on the integration lets you change the thermostat set
 | Window open delay | 30 s | ignores short openings |
 | Away / Sleep | 28/16 °C, 26/18 °C | preset targets (cool/heat) |
 | Follow the original remote | on | adopt manual on/off changes |
+| Max power – resend every | 30 min | how often the Powerful command is sent again (0 = once). If the button toggles on your unit, use more than the unit's own Powerful duration |
+| Max power – stop at the target | on | end max power when the room reaches the target |
 
 ## The card
 
@@ -79,17 +83,19 @@ It loads automatically: add a card and search for **Virtual Conditioner**, or in
 ```yaml
 type: custom:virtual-conditioner-card
 entity: climate.living_room
-name: Living room   # optional
+name: Living room     # optional
+show_modes: true      # optional
+show_power: true      # optional
+show_presets: true    # optional
 ```
 
-The card shows:
-- room temperature and humidity;
-- the target, or the range in Auto;
-- modes, power level and presets;
+The card is built around Home Assistant's own thermostat dial, so it looks and behaves like the native controls. Below the dial it shows the modes, the power level (Auto / Normal / Boost) and the presets, including the rocket for max power. A status line then adds:
 - the flap state;
+- the current power level;
+- for max power, the time of the next resend;
 - alerts for an open window or a unit that does not respond, with a **Resend** button.
 
-Repeated taps on +/− are grouped into a single command, so the unit only beeps once.
+The entity also works with the standard thermostat card and the more-info dialog.
 
 The card is registered when the integration loads. After installing from HACS, restart, add the integration and reload the page.
 

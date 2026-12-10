@@ -6,13 +6,14 @@ import asyncio
 from collections.abc import Callable
 from datetime import datetime, timedelta
 import logging
-from typing import Any, ClassVar
+from typing import Any
 
 from homeassistant.components.climate import (
     ATTR_HVAC_MODE,
     ATTR_TARGET_TEMP_HIGH,
     ATTR_TARGET_TEMP_LOW,
     PRESET_AWAY,
+    PRESET_BOOST,
     PRESET_NONE,
     PRESET_SLEEP,
     ClimateEntity,
@@ -66,6 +67,8 @@ from .const import (
     CONF_MAX_TEMP,
     CONF_MIN_CYCLE,
     CONF_MIN_TEMP,
+    CONF_POWERFUL_INTERVAL,
+    CONF_POWERFUL_UNTIL_TARGET,
     CONF_REMOTE,
     CONF_SLEEP_COOL,
     CONF_SLEEP_HEAT,
@@ -88,6 +91,7 @@ from .const import (
     SLOT_COOL_BOOST,
     SLOT_HEAT_BOOST,
     SLOT_OFF,
+    SLOT_POWERFUL,
     VERSION,
     slot_for,
 )
@@ -102,6 +106,8 @@ except ImportError:  # Home Assistant < 2026
 _LOGGER = logging.getLogger(__name__)
 
 TICK = timedelta(seconds=60)
+# Pause between a full-state code and the "Powerful" one, so the unit takes both.
+POWERFUL_DELAY = 2.0
 
 PROBLEM_NO_FEEDBACK = "no_feedback"
 PROBLEM_SEND_FAILED = "send_failed"
@@ -149,7 +155,6 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
     _attr_should_poll = False
     _attr_translation_key = "virtual_conditioner"
     _attr_temperature_unit = UnitOfTemperature.CELSIUS
-    _attr_preset_modes: ClassVar[list[str]] = [PRESET_NONE, PRESET_AWAY, PRESET_SLEEP]
 
     def __init__(self, entry: ConfigEntry[RuntimeData]) -> None:
         """Initialize from the config entry."""
@@ -186,7 +191,12 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
             boost_delta=float(cfg[CONF_BOOST_DELTA]),
             has_boost_cool=SLOT_COOL_BOOST in self._commands and MODE_COOL in modes,
             has_boost_heat=SLOT_HEAT_BOOST in self._commands and MODE_HEAT in modes,
+            powerful_until_target=bool(cfg[CONF_POWERFUL_UNTIL_TARGET]),
         )
+        presets = [PRESET_NONE, PRESET_AWAY, PRESET_SLEEP]
+        if SLOT_POWERFUL in self._commands:
+            presets.append(PRESET_BOOST)
+        self._attr_preset_modes = presets
         features = (
             ClimateEntityFeature.TARGET_TEMPERATURE
             | ClimateEntityFeature.TURN_ON
@@ -231,6 +241,7 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
         self._last_change: datetime = dt_util.utcnow() - timedelta(days=1)
         self._last_command: str | None = None
         self._reason = ""
+        self._powerful_sent_at: datetime | None = None
 
         # Feedback & windows
         self._feedback: bool | None = None
@@ -349,6 +360,11 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
             "problem": problem,
             "last_command": self._last_command,
             "decision": self._reason,
+            "powerful": self._preset == PRESET_BOOST,
+            "powerful_interval": float(self._cfg[CONF_POWERFUL_INTERVAL]),
+            "powerful_sent_at": self._powerful_sent_at.isoformat()
+            if self._powerful_sent_at
+            else None,
             ATTR_TARGET_COOL: self._target_cool,
             ATTR_TARGET_HEAT: self._target_heat,
             "has_feedback_sensor": bool(self._feedback_sensor),
@@ -496,6 +512,9 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
             self._running_mode = self._level = None
             if self._follow_remote and self._hvac_mode != HVACMode.OFF:
                 self._hvac_mode = HVACMode.OFF
+            if self._preset == PRESET_BOOST:
+                self._preset = PRESET_NONE
+            self._powerful_sent_at = None
         else:
             if self._follow_remote and self._hvac_mode == HVACMode.OFF:
                 self._hvac_mode = self._last_on_mode
@@ -547,6 +566,8 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
         self._hvac_mode = hvac_mode
         if hvac_mode != HVACMode.OFF:
             self._last_on_mode = hvac_mode
+        elif self._preset == PRESET_BOOST:
+            self._preset = PRESET_NONE
         await self._async_control()
         self.async_write_ha_state()
 
@@ -567,7 +588,7 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
             if self._hvac_mode != HVACMode.OFF:
                 self._last_on_mode = self._hvac_mode
 
-        if self._preset != PRESET_NONE:
+        if self._preset in (PRESET_AWAY, PRESET_SLEEP):
             # Editing a temperature leaves the preset, starting from its values.
             self._target_cool, self._target_heat = self._effective_targets()
             self._preset = PRESET_NONE
@@ -600,6 +621,9 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
         if preset_mode not in self._attr_preset_modes:
             raise ServiceValidationError(f"Unsupported preset {preset_mode}")
         self._preset = preset_mode
+        if preset_mode == PRESET_BOOST and self._hvac_mode == HVACMode.OFF:
+            # "Max power" on a unit that is off means: switch it on.
+            self._hvac_mode = self._last_on_mode
         await self._async_control()
         self.async_write_ha_state()
 
@@ -621,6 +645,10 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
             await self._async_send_slot(slot)
             if self._feedback_sensor:
                 self._expect_feedback(self._running)
+            if self._running and self._preset == PRESET_BOOST:
+                await asyncio.sleep(POWERFUL_DELAY)
+                if await self._async_send_slot(SLOT_POWERFUL):
+                    self._powerful_sent_at = dt_util.utcnow()
         self.async_write_ha_state()
 
     async def async_set_actual_state(
@@ -652,6 +680,7 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
             fan_mode=self._fan_mode,
             window_open=self._window_open,
             seconds_since_change=(dt_util.utcnow() - self._last_change).total_seconds(),
+            powerful=self._preset == PRESET_BOOST,
         )
 
     async def _async_control(self) -> None:
@@ -659,20 +688,58 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
         async with self._lock:
             snap = self._snapshot()
             decision = decide(snap, self._params)
+            if decision.end_powerful:
+                _LOGGER.info("%s: target reached, leaving max power", self.entity_id)
+                self._preset = PRESET_NONE
+            changed = decision.end_powerful or decision.reason != self._reason
             self._reason = decision.reason
-            if decision.same_as(snap):
-                return
-            await self._async_apply(decision)
-        self.async_write_ha_state()
+            sent = False
+            if not decision.same_as(snap):
+                sent = await self._async_apply(decision)
+                changed = True
+            if await self._async_powerful(decision, sent):
+                changed = True
+        if changed:
+            self.async_write_ha_state()
 
-    async def _async_apply(self, decision: Decision) -> None:
+    async def _async_powerful(self, decision: Decision, base_sent: bool) -> bool:
+        """Keep the unit's "Powerful" mode on (it expires after a while)."""
+        if decision.powerful and self._running:
+            now = dt_util.utcnow()
+            interval = float(self._cfg[CONF_POWERFUL_INTERVAL]) * 60
+            due = (
+                base_sent  # a full-state code just cancelled it on the unit
+                or self._powerful_sent_at is None
+                or (
+                    interval > 0
+                    and (now - self._powerful_sent_at).total_seconds() >= interval
+                )
+            )
+            if not due:
+                return False
+            if base_sent:
+                await asyncio.sleep(POWERFUL_DELAY)
+            if await self._async_send_slot(SLOT_POWERFUL):
+                self._powerful_sent_at = dt_util.utcnow()
+            return True
+        if self._powerful_sent_at is None:
+            return False
+        self._powerful_sent_at = None
+        if self._running and self._running_mode and not base_sent:
+            # Leaving max power: the full-state code puts the unit back to normal.
+            await self._async_send_slot(
+                slot_for(self._running_mode, self._level or LEVEL_NORMAL)
+            )
+        return True
+
+    async def _async_apply(self, decision: Decision) -> bool:
         if decision.on:
             assert decision.mode is not None
             slot = slot_for(decision.mode, decision.level or LEVEL_NORMAL)
         else:
             slot = SLOT_OFF
         if not await self._async_send_slot(slot):
-            return
+            return False
 
         on_off_changed = self._running != decision.on
         mode_changed = decision.on and self._running_mode != decision.mode
@@ -683,6 +750,7 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
             self._last_change = dt_util.utcnow()
         if self._feedback_sensor and on_off_changed:
             self._expect_feedback(decision.on)
+        return True
 
     async def _async_send_slot(self, slot: str) -> bool:
         cmd = self._commands.get(slot)
@@ -760,6 +828,8 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
                 slot = SLOT_OFF
             if await self._async_send_slot(slot):
                 self._expect_feedback(expected, retries)
+                # A full-state code cancels max power: the next tick resends it.
+                self._powerful_sent_at = None
         self.async_write_ha_state()
 
     # --------------------------------------------------------------- problem

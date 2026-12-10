@@ -260,3 +260,110 @@ async def test_unknown_code_on_remote_reports_problem(
     assert hass.states.get(PROBLEM).state == "on"
     assert hass.states.get(ENTITY).attributes["problem"] == "send_failed"
     assert hass.states.get(ENTITY).attributes["running"] is False
+
+
+POWERFUL_COMMANDS = {
+    **COMMANDS,
+    "powerful": {"device": "Clima", "command": "Powerful"},
+}
+
+
+async def set_preset(hass: HomeAssistant, preset: str) -> None:
+    await hass.services.async_call(
+        "climate",
+        "set_preset_mode",
+        {"entity_id": ENTITY, "preset_mode": preset},
+        blocking=True,
+    )
+
+
+@pytest.fixture
+def no_powerful_delay(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Skip the pause between the full-state code and Powerful."""
+    monkeypatch.setattr(
+        "custom_components.virtual_conditioner.climate.POWERFUL_DELAY", 0
+    )
+
+
+async def test_max_power_preset_only_with_its_command(
+    hass: HomeAssistant, setup
+) -> None:
+    await setup()
+    assert "boost" not in hass.states.get(ENTITY).attributes["preset_modes"]
+
+
+async def test_max_power_is_resent_until_target(
+    hass: HomeAssistant, setup, freezer: FrozenDateTimeFactory, no_powerful_delay
+) -> None:
+    calls = await setup(make_entry(data={"commands": POWERFUL_COMMANDS}), temp="27")
+    await set_mode(hass, "cool", temperature=24)
+    await set_mode(hass, "off")
+    calls.clear()
+
+    # Max power on a unit that is off switches it on, then sends Powerful.
+    await set_preset(hass, "boost")
+    state = hass.states.get(ENTITY)
+    assert state.state == "cool"
+    assert state.attributes["preset_mode"] == "boost"
+    assert state.attributes["powerful"] is True
+    assert sent(calls) == ["Clima/FreddoRapido", "Clima/Powerful"]
+    hass.states.async_set("binary_sensor.flap", "on")  # the unit confirms
+    await hass.async_block_till_done()
+
+    # Not resent before the interval (30 min by default)...
+    freezer.tick(timedelta(minutes=29))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert sent(calls) == ["Clima/FreddoRapido", "Clima/Powerful"]
+    # ...and resent after it, without touching the full-state code.
+    freezer.tick(timedelta(minutes=2))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert sent(calls)[2:] == ["Clima/Powerful"]
+
+    # Changing the target does not leave max power.
+    await hass.services.async_call(
+        "climate",
+        "set_temperature",
+        {"entity_id": ENTITY, "temperature": 23},
+        blocking=True,
+    )
+    assert hass.states.get(ENTITY).attributes["preset_mode"] == "boost"
+
+    # Room at the target: max power ends and the thermostat takes over.
+    hass.states.async_set("sensor.temp", "22.6")
+    await hass.async_block_till_done()
+    state = hass.states.get(ENTITY)
+    assert state.attributes["preset_mode"] == "none"
+    assert state.attributes["powerful"] is False
+    assert sent(calls)[-1] == "Clima/Spegni"
+
+
+async def test_leaving_max_power_restores_normal_code(
+    hass: HomeAssistant, setup, no_powerful_delay
+) -> None:
+    calls = await setup(make_entry(data={"commands": POWERFUL_COMMANDS}), temp="27")
+    await set_mode(hass, "cool", temperature=24)
+    await set_preset(hass, "boost")
+    calls.clear()
+    await set_preset(hass, "none")
+    # The full-state code takes the unit out of Powerful.
+    assert sent(calls) == ["Clima/FreddoRapido"]
+    assert hass.states.get(ENTITY).attributes["running"] is True
+
+
+async def test_max_power_ignores_hysteresis_when_asked(
+    hass: HomeAssistant, setup, no_powerful_delay
+) -> None:
+    entry = make_entry(
+        data={"commands": POWERFUL_COMMANDS}, powerful_until_target=False
+    )
+    calls = await setup(entry, temp="23")
+    await set_mode(hass, "cool", temperature=24)  # already cool enough: idle
+    assert calls == []
+    await set_preset(hass, "boost")
+    assert sent(calls) == ["Clima/FreddoRapido", "Clima/Powerful"]
+    # Turning the thermostat off also ends max power.
+    await set_mode(hass, "off")
+    assert hass.states.get(ENTITY).attributes["preset_mode"] == "none"
+    assert sent(calls)[-1] == "Clima/Spegni"

@@ -16,8 +16,9 @@ Termostato per Home Assistant che trasforma un **condizionatore comandato a infr
 - **Segue il telecomando originale**: se il condizionatore viene spento (o acceso) a mano, il termostato si adegua invece di contrastarlo.
 - **Finestre e porte**: se una finestra resta aperta per più di N secondi il condizionatore va in pausa e riparte quando si richiude.
 - **Protezione del compressore**: tempo minimo acceso/spento configurabile.
+- **Massima potenza**: profilo per i condizionatori con il tasto *Powerful / Turbo / Jet*. Quella modalità di solito si stacca da sola dopo qualche minuto, quindi il comando viene **reinviato periodicamente** (di default ogni 30 minuti). Di default la massima potenza finisce quando la stanza arriva alla temperatura desiderata.
 - **Preset** Casa / Fuori / Notte e temperature desiderate ricordate separatamente per caldo e freddo.
-- **Card grafica** `custom:virtual-conditioner-card` registrata automaticamente in tutte le dashboard, con editor visuale. Non serve aggiungere risorse a mano.
+- **Card grafica** `custom:virtual-conditioner-card`: è il quadrante del termostato di Home Assistant, con in più una riga di stato per aletta, potenza, massima potenza, finestre aperte e problemi. Si registra automaticamente in tutte le dashboard e ha un editor visuale. Non serve aggiungere risorse a mano.
 
 ## Requisiti
 
@@ -53,6 +54,7 @@ I comandi necessari sono:
 | Freddo – rapido *(facoltativo)* | stanza molto più calda del desiderato |
 | Caldo – normale | riscaldamento vicino alla temperatura desiderata |
 | Caldo – rapido *(facoltativo)* | stanza molto più fredda del desiderato |
+| Massima potenza – Powerful/Turbo *(facoltativo)* | profilo **Massima potenza**; inviato dopo il codice della modalità |
 | Spegnimento | spegnere il condizionatore |
 
 > **Perché pochi codici bastano:** i telecomandi dei condizionatori inviano ogni volta lo *stato completo* (modalità, temperatura, ventola). Un codice "Freddo 24°C ventola auto" riporta sempre il condizionatore esattamente in quello stato.
@@ -71,6 +73,8 @@ Dopo l'installazione, **Configura** sull'integrazione permette di cambiare le im
 | Ritardo finestra aperta | 30 s | evita pause per aperture brevi |
 | Fuori casa / Notte | 28/16 °C, 26/18 °C | temperature dei preset (freddo/caldo) |
 | Segui il telecomando originale | sì | si adegua agli spegnimenti/accensioni manuali |
+| Massima potenza – reinvia ogni | 30 min | ogni quanto rimandare il comando Powerful (0 = una volta). Se sul tuo condizionatore il tasto accende e spegne, usa un tempo più lungo della durata del suo Powerful |
+| Massima potenza – fermati alla temperatura desiderata | sì | la massima potenza finisce quando la stanza arriva alla temperatura desiderata |
 
 ## La card
 
@@ -79,10 +83,19 @@ Viene caricata automaticamente: aggiungi una scheda e cerca **Virtual Conditione
 ```yaml
 type: custom:virtual-conditioner-card
 entity: climate.soggiorno
-name: Soggiorno   # facoltativo
+name: Soggiorno       # facoltativo
+show_modes: true      # facoltativo
+show_power: true      # facoltativo
+show_presets: true    # facoltativo
 ```
 
-Mostra la temperatura e l'umidità della stanza, la temperatura desiderata (o l'intervallo in modalità Auto), le modalità, il livello di potenza, i preset, lo stato dell'aletta e gli avvisi (finestra aperta, condizionatore che non risponde, con il pulsante **Reinvia**). I tocchi ripetuti su +/− vengono raggruppati in un solo comando, quindi in un solo bip.
+La card è costruita attorno al quadrante del termostato di Home Assistant, quindi ha l'aspetto e il comportamento dei controlli nativi. Sotto il quadrante mostra le modalità, la potenza (Auto / Normale / Rapido) e i profili, compreso il razzo della massima potenza. Una riga di stato aggiunge poi:
+- lo stato dell'aletta;
+- il livello di potenza in uso;
+- per la massima potenza, l'ora del prossimo reinvio;
+- gli avvisi per una finestra aperta o un condizionatore che non risponde, con il pulsante **Reinvia**.
+
+L'entità funziona anche con la card termostato standard e con la finestra di dettaglio.
 
 La card viene registrata quando l'integrazione si carica: dopo l'installazione da HACS riavvia, aggiungi l'integrazione e ricarica la pagina.
 

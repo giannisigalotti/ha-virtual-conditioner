@@ -74,15 +74,29 @@ def test_suggestions_match_existing_broadlink_names() -> None:
     known = list_commands(BROADLINK_CODES)
     pick = {
         s: suggest_command(s, known).key
-        for s in ("cool_normal", "cool_boost", "heat_normal", "heat_boost", "off")
+        for s in (
+            "cool_normal",
+            "cool_boost",
+            "heat_normal",
+            "heat_boost",
+            "powerful",
+            "off",
+        )
     }
     assert pick == {
         "cool_normal": "CondizionatoreSu/Normale",
         "cool_boost": "CondizionatoreSu/Rapido",
         "heat_normal": "CondizionatoreSuCaldo/Normale",
         "heat_boost": "CondizionatoreSuCaldo/Rapido",
+        "powerful": "CondizionatoreSu/Powerful",
         "off": "CondizionatoreSu/Spegni",
     }
+
+
+def test_powerful_is_not_mistaken_for_boost() -> None:
+    known = list_commands({"Clima": {"Powerful": "x", "Normale": "y", "Off": "z"}})
+    assert suggest_command("cool_boost", known) is None
+    assert suggest_command("powerful", known).key == "Clima/Powerful"
 
 
 def test_parse_command() -> None:
@@ -167,10 +181,10 @@ async def test_guided_learning(hass: HomeAssistant) -> None:
             flow_id, {"ir_device": "Soggiorno"}
         )
 
-        # 1/3 cool_normal (required: no skip)
+        # 1/4 cool_normal (required: no skip)
         assert result["step_id"] == "learn_prepare"
         assert result["menu_options"] == ["learn_start"]
-        assert result["description_placeholders"]["total"] == "3"
+        assert result["description_placeholders"]["total"] == "4"
         result = await _progress(hass, flow_id)
         assert result["step_id"] == "learn_ok"
         result = await hass.config_entries.flow.async_configure(
@@ -183,13 +197,20 @@ async def test_guided_learning(hass: HomeAssistant) -> None:
             flow_id, {"next_step_id": "learn_next"}
         )
 
-        # 2/3 cool_boost (optional: skip it)
+        # 2/4 cool_boost (optional: skip it)
         assert result["menu_options"] == ["learn_start", "learn_skip"]
         result = await hass.config_entries.flow.async_configure(
             flow_id, {"next_step_id": "learn_skip"}
         )
 
-        # 3/3 off
+        # 3/4 powerful (optional: skip it too)
+        assert result["description_placeholders"]["command"] == "powerful"
+        assert result["menu_options"] == ["learn_start", "learn_skip"]
+        result = await hass.config_entries.flow.async_configure(
+            flow_id, {"next_step_id": "learn_skip"}
+        )
+
+        # 4/4 off
         assert result["description_placeholders"]["command"] == "off"
         result = await _progress(hass, flow_id)
         result = await hass.config_entries.flow.async_configure(

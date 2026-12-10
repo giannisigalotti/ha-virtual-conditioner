@@ -47,6 +47,8 @@ from .const import (
     CONF_MAX_TEMP,
     CONF_MIN_CYCLE,
     CONF_MIN_TEMP,
+    CONF_POWERFUL_INTERVAL,
+    CONF_POWERFUL_UNTIL_TARGET,
     CONF_REMOTE,
     CONF_SLEEP_COOL,
     CONF_SLEEP_HEAT,
@@ -64,6 +66,7 @@ from .const import (
     SLOT_HEAT_BOOST,
     SLOT_HEAT_NORMAL,
     SLOT_OFF,
+    SLOT_POWERFUL,
     slots_for_modes,
 )
 from .ir import (
@@ -91,6 +94,7 @@ SLOT_LABELS = {
         SLOT_COOL_BOOST: "Freddo – rapido",
         SLOT_HEAT_NORMAL: "Caldo – normale",
         SLOT_HEAT_BOOST: "Caldo – rapido",
+        SLOT_POWERFUL: "Massima potenza (Powerful)",
         SLOT_OFF: "Spegnimento",
     },
     "en": {
@@ -98,6 +102,7 @@ SLOT_LABELS = {
         SLOT_COOL_BOOST: "Cool – boost",
         SLOT_HEAT_NORMAL: "Heat – normal",
         SLOT_HEAT_BOOST: "Heat – boost",
+        SLOT_POWERFUL: "Max power (Powerful)",
         SLOT_OFF: "Power off",
     },
 }
@@ -113,8 +118,7 @@ SLOT_INSTRUCTIONS = {
         ),
         SLOT_COOL_BOOST: (
             "Comando usato quando la stanza è molto più calda del desiderato. Imposta: "
-            "**FREDDO**, temperatura bassa (es. **18°C**), **ventola al massimo** (o "
-            "Powerful/Turbo se il tuo telecomando lo prevede).\n\n"
+            "**FREDDO**, temperatura bassa (es. **18°C**), **ventola al massimo**.\n\n"
             "Facoltativo: se lo salti verrà usato sempre il comando normale."
         ),
         SLOT_HEAT_NORMAL: (
@@ -126,6 +130,13 @@ SLOT_INSTRUCTIONS = {
             "Comando usato quando la stanza è molto più fredda del desiderato. Imposta: "
             "**CALDO**, temperatura alta (es. **26°C**), **ventola al massimo**.\n\n"
             "Facoltativo."
+        ),
+        SLOT_POWERFUL: (
+            "Il tasto che attiva la **massima potenza** per qualche minuto (si chiama "
+            "*Powerful*, *Turbo*, *Jet*…). Con il condizionatore **acceso**, durante "
+            "l'apprendimento premi quel tasto.\n\n"
+            "Lo userai con il profilo **Massima potenza**: il comando viene reinviato "
+            "periodicamente, così non si stacca dopo pochi minuti.\n\nFacoltativo."
         ),
         SLOT_OFF: (
             "Con il telecomando che mostra il condizionatore **acceso**, durante "
@@ -141,7 +152,7 @@ SLOT_INSTRUCTIONS = {
         ),
         SLOT_COOL_BOOST: (
             "Used when the room is much warmer than wanted. Set: **COOL**, a low "
-            "temperature (e.g. **18°C**), **maximum fan** (or Powerful/Turbo).\n\n"
+            "temperature (e.g. **18°C**), **maximum fan**.\n\n"
             "Optional: if skipped, the normal command is always used."
         ),
         SLOT_HEAT_NORMAL: (
@@ -151,6 +162,12 @@ SLOT_INSTRUCTIONS = {
         SLOT_HEAT_BOOST: (
             "Used when the room is much colder than wanted. Set: **HEAT**, a high "
             "temperature (e.g. **26°C**), **maximum fan**.\n\nOptional."
+        ),
+        SLOT_POWERFUL: (
+            "The button that switches on **maximum power** for a few minutes (called "
+            "*Powerful*, *Turbo*, *Jet*…). With the unit **on**, press it while "
+            "learning.\n\nUsed by the **Max power** preset: the command is resent "
+            "periodically so it does not switch off after a few minutes.\n\nOptional."
         ),
         SLOT_OFF: (
             "With the remote showing the unit **on**, press the **OFF** button while "
@@ -180,10 +197,8 @@ def _lang(hass: HomeAssistant) -> str:
 # --- Heuristics to pre-fill already learned commands --------------------------
 _HEAT_WORDS = re.compile(r"cald|heat|risc|warm|hot", re.I)
 # Patterns in priority order: the first one that matches wins.
-_BOOST_WORDS = (
-    re.compile(r"rapid|boost|turbo|fast|forte", re.I),
-    re.compile(r"power|max", re.I),
-)
+_BOOST_WORDS = (re.compile(r"rapid|boost|fast|forte", re.I),)
+_POWERFUL_WORDS = re.compile(r"power|turbo|jet|max", re.I)
 _NORMAL_WORDS = (
     re.compile(r"normal|comfort", re.I),
     re.compile(r"eco|auto|accend|^on$", re.I),
@@ -199,6 +214,10 @@ def suggest_command(slot: str, commands: list[IrCommand]) -> IrCommand | None:
         offs = [c for c in commands if _OFF_WORDS.search(c.command)]
         cool_offs = [c for c in offs if not _HEAT_WORDS.search(c.device)]
         return (cool_offs or offs or [None])[0]
+    if slot == SLOT_POWERFUL:
+        strong = [c for c in commands if _POWERFUL_WORDS.search(c.command)]
+        cool_first = [c for c in strong if not _HEAT_WORDS.search(c.device)]
+        return (cool_first or strong or [None])[0]
     want_heat = slot in (SLOT_HEAT_NORMAL, SLOT_HEAT_BOOST)
     want_boost = slot in (SLOT_COOL_BOOST, SLOT_HEAT_BOOST)
     for pattern in _BOOST_WORDS if want_boost else _NORMAL_WORDS:
@@ -628,6 +647,8 @@ class VirtualConditionerOptionsFlow(IrCodesFlowMixin, OptionsFlow):
                 vol.Required(CONF_SLEEP_COOL): _number(16, 32, 0.5, "°C"),
                 vol.Required(CONF_SLEEP_HEAT): _number(5, 25, 0.5, "°C"),
                 vol.Required(CONF_FOLLOW_REMOTE): BooleanSelector(),
+                vol.Required(CONF_POWERFUL_INTERVAL): _number(0, 240, 1, "min"),
+                vol.Required(CONF_POWERFUL_UNTIL_TARGET): BooleanSelector(),
             }
         )
         values = {k: cfg[k] for k in DEFAULTS}

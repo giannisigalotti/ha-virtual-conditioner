@@ -7,7 +7,7 @@ returned decision by sending IR commands.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .const import (
     FAN_AUTO,
@@ -34,6 +34,7 @@ class Params:
     boost_delta: float = 1.5
     has_boost_cool: bool = False
     has_boost_heat: bool = False
+    powerful_until_target: bool = True
 
     def has_boost(self, mode: str) -> bool:
         """Return True if a boost command exists for the mode."""
@@ -54,6 +55,7 @@ class Snapshot:
     fan_mode: str
     window_open: bool
     seconds_since_change: float
+    powerful: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,6 +66,10 @@ class Decision:
     mode: str | None = None
     level: str | None = None
     reason: str = ""
+    # The unit should be in its "Powerful" mode (command repeated by the entity).
+    powerful: bool = False
+    # The powerful request is over (target reached): the entity leaves it.
+    end_powerful: bool = False
 
     def same_as(self, snap: Snapshot) -> bool:
         """Return True if applying this decision would change nothing."""
@@ -118,6 +124,45 @@ def _level(mode: str, snap: Snapshot, params: Params, keep_running: bool) -> str
     return LEVEL_BOOST if delta >= threshold else LEVEL_NORMAL
 
 
+def _satisfied(mode: str, snap: Snapshot, params: Params) -> bool:
+    """Return whether the room has reached the target for ``mode``."""
+    cur = snap.current
+    assert cur is not None
+    if mode == MODE_COOL:
+        return cur <= snap.target_cool - params.cold_tolerance
+    return cur >= snap.target_heat + params.hot_tolerance
+
+
+def _powerful_mode(snap: Snapshot, allowed: tuple[str, ...]) -> str | None:
+    """Pick the mode to run at full power."""
+    if snap.running and snap.running_mode in allowed:
+        return snap.running_mode
+    if len(allowed) == 1:
+        return allowed[0]
+    cur = snap.current
+    assert cur is not None
+    if cur >= snap.target_cool:
+        return MODE_COOL
+    if cur <= snap.target_heat:
+        return MODE_HEAT
+    return None
+
+
+def _decide_powerful(
+    snap: Snapshot, params: Params, allowed: tuple[str, ...]
+) -> Decision:
+    """Run flat out, ignoring the hysteresis, until the target is reached."""
+    mode = _powerful_mode(snap, allowed)
+    if mode is None or (
+        params.powerful_until_target and _satisfied(mode, snap, params)
+    ):
+        return replace(decide(replace(snap, powerful=False), params), end_powerful=True)
+    if not snap.running and snap.seconds_since_change < params.min_cycle_seconds:
+        return Decision(False, reason="min_cycle")
+    level = LEVEL_BOOST if params.has_boost(mode) else LEVEL_NORMAL
+    return Decision(True, mode, level, "powerful", powerful=True)
+
+
 def decide(snap: Snapshot, params: Params) -> Decision:
     """Return what the unit should do now."""
     if snap.hvac_mode == HVAC_OFF:
@@ -136,6 +181,9 @@ def decide(snap: Snapshot, params: Params) -> Decision:
         if running_ok:
             return Decision(True, snap.running_mode, snap.level, "no_temperature")
         return Decision(False, reason="no_temperature")
+
+    if snap.powerful:
+        return _decide_powerful(snap, params, allowed)
 
     if running_ok:
         mode = snap.running_mode

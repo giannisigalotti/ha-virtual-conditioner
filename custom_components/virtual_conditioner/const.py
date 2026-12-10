@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "virtual_conditioner"
-VERSION: Final = "0.1.0"
+VERSION: Final = "0.2.0"
 
 # --- Config entry data -------------------------------------------------------
 CONF_REMOTE: Final = "remote"
@@ -33,6 +33,8 @@ CONF_AWAY_HEAT: Final = "away_heat"
 CONF_SLEEP_COOL: Final = "sleep_cool"
 CONF_SLEEP_HEAT: Final = "sleep_heat"
 CONF_FOLLOW_REMOTE: Final = "follow_remote"
+CONF_POWERFUL_INTERVAL: Final = "powerful_interval"
+CONF_POWERFUL_UNTIL_TARGET: Final = "powerful_until_target"
 
 DEFAULTS: Final[dict[str, float | int | bool]] = {
     CONF_MIN_TEMP: 16.0,
@@ -50,6 +52,9 @@ DEFAULTS: Final[dict[str, float | int | bool]] = {
     CONF_SLEEP_COOL: 26.0,
     CONF_SLEEP_HEAT: 18.0,
     CONF_FOLLOW_REMOTE: True,
+    # Many units leave their "Powerful" mode after some minutes: resend it.
+    CONF_POWERFUL_INTERVAL: 30,
+    CONF_POWERFUL_UNTIL_TARGET: True,
 }
 
 DEFAULT_TARGET_COOL: Final = 24.0
@@ -70,6 +75,7 @@ SLOT_COOL_NORMAL: Final = "cool_normal"
 SLOT_COOL_BOOST: Final = "cool_boost"
 SLOT_HEAT_NORMAL: Final = "heat_normal"
 SLOT_HEAT_BOOST: Final = "heat_boost"
+SLOT_POWERFUL: Final = "powerful"
 SLOT_OFF: Final = "off"
 
 ALL_SLOTS: Final = (
@@ -77,9 +83,10 @@ ALL_SLOTS: Final = (
     SLOT_COOL_BOOST,
     SLOT_HEAT_NORMAL,
     SLOT_HEAT_BOOST,
+    SLOT_POWERFUL,
     SLOT_OFF,
 )
-OPTIONAL_SLOTS: Final = frozenset({SLOT_COOL_BOOST, SLOT_HEAT_BOOST})
+OPTIONAL_SLOTS: Final = frozenset({SLOT_COOL_BOOST, SLOT_HEAT_BOOST, SLOT_POWERFUL})
 
 # Which mode a slot belongs to (None = always needed).
 SLOT_MODE: Final[dict[str, str | None]] = {
@@ -87,6 +94,7 @@ SLOT_MODE: Final[dict[str, str | None]] = {
     SLOT_COOL_BOOST: MODE_COOL,
     SLOT_HEAT_NORMAL: MODE_HEAT,
     SLOT_HEAT_BOOST: MODE_HEAT,
+    SLOT_POWERFUL: None,
     SLOT_OFF: None,
 }
 

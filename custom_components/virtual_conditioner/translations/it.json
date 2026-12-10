@@ -35,6 +35,7 @@
           "cool_boost": "Freddo – rapido (facoltativo)",
           "heat_normal": "Caldo – normale",
           "heat_boost": "Caldo – rapido (facoltativo)",
+          "powerful": "Massima potenza – Powerful/Turbo (facoltativo)",
           "off": "Spegnimento"
         }
       },
@@ -131,7 +132,9 @@
           "away_heat": "Fuori casa – caldo",
           "sleep_cool": "Notte – freddo",
           "sleep_heat": "Notte – caldo",
-          "follow_remote": "Segui il telecomando originale"
+          "follow_remote": "Segui il telecomando originale",
+          "powerful_interval": "Massima potenza – reinvia ogni",
+          "powerful_until_target": "Massima potenza – fermati alla temperatura desiderata"
         },
         "data_description": {
           "cold_tolerance": "Il raffreddamento si ferma a questa distanza sotto la temperatura desiderata; il riscaldamento parte a questa distanza sotto.",
@@ -139,7 +142,9 @@
           "min_cycle_minutes": "Evita che il compressore si accenda e si spenga troppo spesso.",
           "boost_delta": "Con ventola Auto, il codice rapido viene usato finché la stanza è più lontana di così dalla temperatura desiderata.",
           "feedback_timeout": "Quanto tempo ha il sensore di funzionamento per confermare un comando prima che venga reinviato.",
-          "follow_remote": "Se il sensore di funzionamento vede il condizionatore spento (o acceso) con il telecomando originale, il termostato si adegua invece di contrastarlo."
+          "follow_remote": "Se il sensore di funzionamento vede il condizionatore spento (o acceso) con il telecomando originale, il termostato si adegua invece di contrastarlo.",
+          "powerful_interval": "Molti condizionatori escono dalla modalità Powerful/Turbo dopo qualche minuto. Finché il profilo Massima potenza è attivo, il comando viene rimandato con questa frequenza (0 = una sola volta). Se sul tuo condizionatore il tasto accende e spegne, usa un tempo più lungo della durata del suo Powerful.",
+          "powerful_until_target": "Quando la stanza arriva alla temperatura desiderata, la massima potenza finisce e il termostato riprende a regolare normalmente. Se disattivato, resta a palla finché non cambi profilo."
         }
       },
       "sensors": {
@@ -174,6 +179,7 @@
           "cool_boost": "Freddo – rapido (facoltativo)",
           "heat_normal": "Caldo – normale",
           "heat_boost": "Caldo – rapido (facoltativo)",
+          "powerful": "Massima potenza – Powerful/Turbo (facoltativo)",
           "off": "Spegnimento"
         }
       },
@@ -259,6 +265,11 @@
               "auto": "Auto",
               "normal": "Normale",
               "boost": "Rapido"
+            }
+          },
+          "preset_mode": {
+            "state": {
+              "boost": "Massima potenza"
             }
           }
         }

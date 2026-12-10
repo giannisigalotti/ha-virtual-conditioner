@@ -136,3 +136,17 @@ def test_same_as() -> None:
         BASE, current=26, running=True, running_mode="cool", level="boost"
     )
     assert decide(running, P).same_as(running)
+
+
+def test_powerful_in_heat_cool_picks_the_needed_mode() -> None:
+    hot = replace(BASE, hvac_mode="heat_cool", current=26.0, powerful=True)
+    cold = replace(BASE, hvac_mode="heat_cool", current=19.0, powerful=True)
+    assert (decide(hot, P).mode, decide(hot, P).powerful) == ("cool", True)
+    assert (decide(cold, P).mode, decide(cold, P).level) == ("heat", "boost")
+
+
+def test_powerful_ends_inside_the_range() -> None:
+    snap = replace(BASE, hvac_mode="heat_cool", current=22.5, powerful=True)
+    decision = decide(snap, P)
+    assert decision.end_powerful is True
+    assert decision.on is False
