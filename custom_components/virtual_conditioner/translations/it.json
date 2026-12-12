@@ -276,6 +276,26 @@
             "state": {
               "boost": "Massima potenza"
             }
+          },
+          "power_level": {
+            "state": {
+              "normal": "Normale",
+              "boost": "Rapido"
+            }
+          },
+          "window_open": {
+            "state": {
+              "true": "Finestra aperta",
+              "false": "Finestra chiusa"
+            }
+          },
+          "problem": {
+            "state": {
+              "no_feedback": "Non conferma i comandi",
+              "send_failed": "Invio IR non riuscito",
+              "missing_command": "Manca un codice IR",
+              "no_temperature": "Temperatura non disponibile"
+            }
           }
         }
       }

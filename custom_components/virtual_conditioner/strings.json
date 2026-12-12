@@ -276,6 +276,26 @@
             "state": {
               "boost": "Max power"
             }
+          },
+          "power_level": {
+            "state": {
+              "normal": "Normal",
+              "boost": "Boost"
+            }
+          },
+          "window_open": {
+            "state": {
+              "true": "Window open",
+              "false": "Window closed"
+            }
+          },
+          "problem": {
+            "state": {
+              "no_feedback": "Not confirming commands",
+              "send_failed": "IR send failed",
+              "missing_command": "IR code missing",
+              "no_temperature": "No temperature"
+            }
           }
         }
       }

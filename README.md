@@ -30,7 +30,7 @@ The result behaves like a native smart air conditioner: one `climate` entity, pr
 - **Compressor protection**: configurable minimum on/off time.
 - **Max power** preset for units with a *Powerful / Turbo / Jet* button. That mode usually switches itself off after some minutes, so the command is **resent periodically** (every 30 minutes by default). By default max power ends when the room reaches the target.
 - **Presets** Home / Away / Sleep, with separate remembered targets for heating and cooling.
-- **Dashboard card** `custom:virtual-conditioner-card`: Home Assistant's own thermostat dial, plus a status line for the flap, power level, max power, open windows and problems. It is registered automatically on every dashboard and has a visual editor. No resources to add by hand.
+- **Dashboard card** `custom:virtual-conditioner-card`: Home Assistant's own thermostat dial, plus a status line for the flap, power level, max power, open windows and problems. A compact view, built on Home Assistant's tile card, fits small spaces and opens the full card in a dialog. It is registered automatically on every dashboard and has a visual editor. No resources to add by hand.
 
 ## Requirements
 
@@ -108,6 +108,27 @@ The card is built around Home Assistant's own thermostat dial, so it looks and b
 - the current power level;
 - for max power, the time of the next resend;
 - alerts for an open window or a unit that does not respond, with a **Resend** button.
+
+### Compact view
+
+Turn on **Compact view (no dial)** in the editor, or `compact: true` in YAML, for a small card built on Home Assistant's own tile card: icon, name and a state line such as *Cool · 26 °C · Boost*. Tapping it opens the full card, dial included, in Home Assistant's own dialog (a bottom sheet on phones).
+
+```yaml
+type: custom:virtual-conditioner-card
+entity: climate.living_room
+compact: true
+icon: mdi:air-conditioner   # optional
+show_temperature: false     # optional: target temperature buttons
+show_modes: true            # optional: mode buttons
+show_power: false           # optional: power buttons
+show_presets: false         # optional: preset buttons
+show_status: true           # optional: power in use in the state line
+layout: default             # optional: default, horizontal or vertical
+```
+
+With `layout: default` the controls sit under the name; `vertical` also puts the icon above the name. `horizontal` is the long view: it takes the whole width and lines up name and controls on a single row, wrapping onto more rows where there is no room, as on a phone.
+
+The state line also tells when the unit is paused by an open window or has a problem; the dialog then shows the alert and the **Resend** button.
 
 The entity also works with the standard thermostat card and the more-info dialog.
 

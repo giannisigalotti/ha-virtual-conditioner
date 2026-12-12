@@ -30,7 +30,7 @@ Il risultato si comporta come un condizionatore smart nativo: un'entità `climat
 - **Protezione del compressore**: tempo minimo acceso/spento configurabile.
 - **Massima potenza**: profilo per i condizionatori con il tasto *Powerful / Turbo / Jet*. Quella modalità di solito si stacca da sola dopo qualche minuto, quindi il comando viene **reinviato periodicamente** (di default ogni 30 minuti). Di default la massima potenza finisce quando la stanza arriva alla temperatura desiderata.
 - **Preset** Casa / Fuori / Notte e temperature desiderate ricordate separatamente per caldo e freddo.
-- **Card grafica** `custom:virtual-conditioner-card`: è il quadrante del termostato di Home Assistant, con in più una riga di stato per aletta, potenza, massima potenza, finestre aperte e problemi. Si registra automaticamente in tutte le dashboard e ha un editor visuale. Non serve aggiungere risorse a mano.
+- **Card grafica** `custom:virtual-conditioner-card`: è il quadrante del termostato di Home Assistant, con in più una riga di stato per aletta, potenza, massima potenza, finestre aperte e problemi. Una vista compatta, costruita sulla card tile di Home Assistant, sta negli spazi piccoli e apre la card completa in una finestra. Si registra automaticamente in tutte le dashboard e ha un editor visuale. Non serve aggiungere risorse a mano.
 
 ## Requisiti
 
@@ -108,6 +108,27 @@ La card è costruita attorno al quadrante del termostato di Home Assistant, quin
 - il livello di potenza in uso;
 - per la massima potenza, l'ora del prossimo reinvio;
 - gli avvisi per una finestra aperta o un condizionatore che non risponde, con il pulsante **Reinvia**.
+
+### Vista compatta
+
+Attiva **Vista compatta (senza quadrante)** nell'editor, oppure `compact: true` in YAML, per una card piccola costruita sulla card tile di Home Assistant: icona, nome e una riga di stato come *Freddo · 26 °C · Rapido*. Toccandola si apre la card completa, quadrante compreso, nella finestra di Home Assistant (dal basso sul telefono).
+
+```yaml
+type: custom:virtual-conditioner-card
+entity: climate.soggiorno
+compact: true
+icon: mdi:air-conditioner   # facoltativo
+show_temperature: false     # facoltativo: pulsanti della temperatura
+show_modes: true            # facoltativo: pulsanti delle modalità
+show_power: false           # facoltativo: pulsanti della potenza
+show_presets: false         # facoltativo: pulsanti dei profili
+show_status: true           # facoltativo: potenza in uso nella riga di stato
+layout: default             # facoltativo: default, horizontal o vertical
+```
+
+Con `layout: default` i controlli stanno sotto il nome; `vertical` mette anche l'icona sopra il nome. `horizontal` è la vista lunga: occupa tutta la larghezza e allinea nome e controlli su una sola riga, andando a capo dove non c'è spazio, come sul telefono.
+
+La riga di stato dice anche quando il condizionatore è in pausa per una finestra aperta o ha un problema; la finestra di dettaglio mostra poi l'avviso e il pulsante **Reinvia**.
 
 L'entità funziona anche con la card termostato standard e con la finestra di dettaglio.
 
