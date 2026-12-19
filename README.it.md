@@ -35,7 +35,7 @@ Il risultato si comporta come un condizionatore smart nativo: un'entità `climat
 ## Requisiti
 
 - Home Assistant 2025.2 o successivo (testato su 2026.10).
-- Un'entità `remote` che supporti `remote.send_command`. Per l'apprendimento guidato deve supportare anche `remote.learn_command`: Broadlink va benissimo, e con Broadlink i codici appresi vengono anche verificati e proposti in elenco.
+- Un'entità `remote` che supporti `remote.send_command`. Per l'apprendimento guidato deve supportare anche `remote.learn_command`: Broadlink va benissimo.
 - Un sensore di temperatura della stanza. Facoltativi: sensore di umidità, sensore di funzionamento (aletta), sensori finestra.
 
 ## Installazione
@@ -55,8 +55,8 @@ Copia la cartella `custom_components/virtual_conditioner` dentro `config/custom_
 
 1. **Dispositivi**: nome, telecomando IR, sensore di temperatura, eventuali sensori di umidità, di funzionamento e delle finestre, e le modalità supportate.
 2. **Codici IR**, in due modi:
-   - **Apprendimento guidato**: per ogni comando ti spiega come preparare il telecomando originale, mette il Broadlink in ascolto (30 secondi), verifica che il codice sia arrivato e ti permette di **provarlo subito sul condizionatore** prima di passare al successivo. I comandi "rapido" sono facoltativi e si possono saltare.
-   - **Codici già appresi**: sceglie i comandi già salvati sul telecomando da un elenco, con i campi precompilati quando i nomi lo suggeriscono (es. `CondizionatoreSu/Normale`, `CondizionatoreSuCaldo/Rapido`, `CondizionatoreSu/Spegni`).
+   - **Apprendimento guidato**: per ogni comando ti spiega come preparare il telecomando originale, mette il Broadlink in ascolto (30 secondi) e ti permette di **provare subito il codice sul condizionatore** prima di passare al successivo: il telecomando non dice se un codice è arrivato, quindi è la prova a confermarlo. I comandi "rapido" sono facoltativi e si possono saltare.
+   - **Codici già appresi**: scrivi il nome di ogni comando già salvato sul telecomando come `device/comando` (es. `CondizionatoreSu/Normale`, `CondizionatoreSuCaldo/Rapido`, `CondizionatoreSu/Spegni`). I comandi già usati da altre voci sullo stesso telecomando compaiono in un elenco. Per trovare i nomi salvati apri il file dei codici del telecomando (Broadlink: `.storage/broadlink_remote_<id>_codes`): le chiavi di primo livello sono i device, quelle al loro interno i comandi. Un nome sbagliato emerge quando provi il comando.
 
 I comandi necessari sono:
 
@@ -147,7 +147,7 @@ Attributi utili per le automazioni: `running`, `running_mode`, `power_level`, `f
 
 Se oggi il condizionatore è gestito con `generic_thermostat` o `dual_smart_thermostat`, più switch template e uno script che invia i codici IR:
 
-1. Installa l'integrazione e aggiungi un climatizzatore scegliendo **Usa i codici già appresi**: i comandi che hai già salvato sul Broadlink compaiono in elenco e, se i nomi lo suggeriscono (es. `Condizionatore/Normale`, `…/Rapido`, `…/Spegni`), i campi sono già compilati.
+1. Installa l'integrazione e aggiungi un climatizzatore scegliendo **Usa i codici già appresi**: scrivi i nomi dei comandi già salvati sul Broadlink come `device/comando` (es. `Condizionatore/Normale`, `…/Rapido`, `…/Spegni`): i codici restano sul Broadlink e non vanno appresi di nuovo.
 2. Se hai un sensore che dice se il condizionatore è acceso (contatto sull'aletta, presa con misura di consumo…), sceglilo come **sensore di funzionamento**.
 3. Prova il nuovo termostato dalla card. Finché esistono entrambi, **non accendere i due termostati insieme** sullo stesso condizionatore.
 4. Rimuovi il vecchio termostato, gli switch template, lo script e le automazioni collegate, poi riavvia.

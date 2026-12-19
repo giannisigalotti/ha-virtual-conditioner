@@ -11,22 +11,10 @@ from homeassistant.data_entry_flow import FlowResultType
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.virtual_conditioner.config_flow import suggest_command
 from custom_components.virtual_conditioner.const import DOMAIN
-from custom_components.virtual_conditioner.ir import (
-    IrCommand,
-    LearnResult,
-    list_commands,
-)
+from custom_components.virtual_conditioner.ir import IrCommand, LearnResult
 
 CF = "custom_components.virtual_conditioner.config_flow"
-
-# The codes really stored on the user's Broadlink for the upstairs unit.
-BROADLINK_CODES = {
-    "CondizionatoreSu": {"Normale": "a", "Powerful": "b", "Rapido": "c", "Spegni": "d"},
-    "CondizionatoreSuCaldo": {"Normale": "e", "Rapido": "f", "Spegni": "g"},
-    "Velux": {"ApriFinestra": "h", "Stop": "i"},
-}
 
 USER_INPUT = {
     "name": "Soggiorno",
@@ -70,35 +58,6 @@ def suggested(result: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def test_suggestions_match_existing_broadlink_names() -> None:
-    known = list_commands(BROADLINK_CODES)
-    pick = {
-        s: suggest_command(s, known).key
-        for s in (
-            "cool_normal",
-            "cool_boost",
-            "heat_normal",
-            "heat_boost",
-            "powerful",
-            "off",
-        )
-    }
-    assert pick == {
-        "cool_normal": "CondizionatoreSu/Normale",
-        "cool_boost": "CondizionatoreSu/Rapido",
-        "heat_normal": "CondizionatoreSuCaldo/Normale",
-        "heat_boost": "CondizionatoreSuCaldo/Rapido",
-        "powerful": "CondizionatoreSu/Powerful",
-        "off": "CondizionatoreSu/Spegni",
-    }
-
-
-def test_powerful_is_not_mistaken_for_boost() -> None:
-    known = list_commands({"Clima": {"Powerful": "x", "Normale": "y", "Off": "z"}})
-    assert suggest_command("cool_boost", known) is None
-    assert suggest_command("powerful", known).key == "Clima/Powerful"
-
-
 def test_parse_command() -> None:
     assert IrCommand.parse(" Clima Sala / Normale ") == IrCommand(
         "Clima Sala", "Normale"
@@ -113,24 +72,28 @@ async def test_requires_a_mode(hass: HomeAssistant) -> None:
     assert result["errors"] == {"hvac_modes": "no_modes"}
 
 
-async def test_existing_codes(hass: HomeAssistant) -> None:
+async def test_existing_codes_are_typed(hass: HomeAssistant) -> None:
     result = await start(hass)
     assert result["type"] is FlowResultType.MENU
     assert result["step_id"] == "codes"
 
-    with patch(
-        f"{CF}.async_get_learned_codes", AsyncMock(return_value=BROADLINK_CODES)
-    ):
-        result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {"next_step_id": "codes_existing"}
-        )
-        assert result["step_id"] == "codes_existing"
-        assert result["description_placeholders"]["found"] == "9"
-        values = suggested(result)
-        result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], values
-        )
-
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "codes_existing"}
+    )
+    assert result["step_id"] == "codes_existing"
+    assert result["description_placeholders"] == {"remote": "remote.broadlink"}
+    assert suggested(result) == {}
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            "cool_normal": "CondizionatoreSu/Normale",
+            "cool_boost": "CondizionatoreSu/Rapido",
+            "heat_normal": "CondizionatoreSuCaldo/Normale",
+            "heat_boost": "CondizionatoreSuCaldo/Rapido",
+            "powerful": "CondizionatoreSu/Powerful",
+            "off": "CondizionatoreSu/Spegni",
+        },
+    )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Soggiorno"
     assert result["data"]["commands"]["heat_boost"] == {
@@ -142,19 +105,43 @@ async def test_existing_codes(hass: HomeAssistant) -> None:
 
 async def test_existing_codes_typed_by_hand(hass: HomeAssistant) -> None:
     result = await start(hass, {**USER_INPUT, "hvac_modes": ["cool"]})
-    with patch(f"{CF}.async_get_learned_codes", AsyncMock(return_value=None)):
-        result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {"next_step_id": "codes_existing"}
-        )
-        result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {"cool_normal": "senza-slash", "off": "Clima/Off"}
-        )
-        assert result["errors"] == {"cool_normal": "invalid_command"}
-        result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {"cool_normal": "Clima/On", "off": "Clima/Off"}
-        )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "codes_existing"}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"cool_normal": "senza-slash", "off": "Clima/Off"}
+    )
+    assert result["errors"] == {"cool_normal": "invalid_command"}
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"cool_normal": "Clima/On", "off": "Clima/Off"}
+    )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert set(result["data"]["commands"]) == {"cool_normal", "off"}
+
+
+async def test_existing_codes_offers_commands_of_other_entries(
+    hass: HomeAssistant,
+) -> None:
+    for remote, device in (("remote.broadlink", "Su"), ("remote.altro", "Altro")):
+        MockConfigEntry(
+            domain=DOMAIN,
+            title=device,
+            data={
+                "remote": remote,
+                "temperature_sensor": "sensor.temp",
+                "hvac_modes": ["cool"],
+                "commands": {"off": {"device": device, "command": "Spegni"}},
+            },
+        ).add_to_hass(hass)
+    result = await start(hass, {**USER_INPUT, "hvac_modes": ["cool"]})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "codes_existing"}
+    )
+    selector = result["data_schema"].schema["off"]
+    # Only commands used on the same remote are offered, and nothing is pre-filled.
+    assert [o["value"] for o in selector.config["options"]] == ["Su/Spegni"]
+    assert selector.config["custom_value"] is True
+    assert suggested(result) == {}
 
 
 async def _progress(hass: HomeAssistant, flow_id: str) -> dict[str, Any]:
@@ -168,7 +155,7 @@ async def _progress(hass: HomeAssistant, flow_id: str) -> dict[str, Any]:
 
 
 async def test_guided_learning(hass: HomeAssistant) -> None:
-    learn = AsyncMock(return_value=LearnResult.LEARNED)
+    learn = AsyncMock(return_value=LearnResult.UNVERIFIED)
     send = AsyncMock()
     with patch(f"{CF}.async_learn", learn), patch(f"{CF}.async_send", send):
         result = await start(hass, {**USER_INPUT, "hvac_modes": ["cool"]})
@@ -299,38 +286,15 @@ async def test_options_adding_heat_asks_for_codes(hass: HomeAssistant) -> None:
         },
     )
     assert result["step_id"] == "codes"
-    codes = {**BROADLINK_CODES, "C": {"N": "1", "O": "2"}}
-    with patch(f"{CF}.async_get_learned_codes", AsyncMock(return_value=codes)):
-        result = await hass.config_entries.options.async_configure(
-            result["flow_id"], {"next_step_id": "codes_existing"}
-        )
-        values = suggested(result)
-        # Already configured commands are kept, missing ones are suggested.
-        assert values["cool_normal"] == "C/N"
-        assert values["heat_normal"] == "CondizionatoreSuCaldo/Normale"
-        result = await hass.config_entries.options.async_configure(
-            result["flow_id"], values
-        )
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "codes_existing"}
+    )
+    values = suggested(result)
+    # Already configured commands are kept; the new ones are typed by the user.
+    assert values == {"cool_normal": "C/N", "off": "C/O"}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {**values, "heat_normal": "CondizionatoreSuCaldo/Normale"}
+    )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options["hvac_modes"] == ["cool", "heat"]
     assert entry.data["commands"]["heat_normal"]["device"] == "CondizionatoreSuCaldo"
-
-
-async def test_existing_codes_rejects_names_missing_on_remote(
-    hass: HomeAssistant,
-) -> None:
-    result = await start(hass, {**USER_INPUT, "hvac_modes": ["cool"]})
-    with patch(
-        f"{CF}.async_get_learned_codes", AsyncMock(return_value=BROADLINK_CODES)
-    ):
-        result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {"next_step_id": "codes_existing"}
-        )
-        result = await hass.config_entries.flow.async_configure(
-            result["flow_id"],
-            {
-                "cool_normal": "CondizionatoreSu/Normal",
-                "off": "CondizionatoreSu/Spegni",
-            },
-        )
-    assert result["errors"] == {"cool_normal": "unknown_command"}

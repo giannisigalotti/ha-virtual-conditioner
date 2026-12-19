@@ -74,10 +74,8 @@ from .const import (
 from .ir import (
     IrCommand,
     LearnResult,
-    async_get_learned_codes,
     async_learn,
     async_send,
-    list_commands,
 )
 
 try:
@@ -180,14 +178,16 @@ SLOT_INSTRUCTIONS = {
 
 LEARN_STATUS = {
     "it": {
-        LearnResult.LEARNED: "✅ Codice ricevuto e salvato sul telecomando.",
         LearnResult.UNVERIFIED: (
-            "ℹ️ Il telecomando non permette di verificare il codice: provalo per essere sicuro."
+            "ℹ️ Apprendimento terminato, ma il telecomando non conferma di aver ricevuto "
+            "il codice: provalo per esserne sicuro."
         ),
     },
     "en": {
-        LearnResult.LEARNED: "✅ Code received and stored on the remote.",
-        LearnResult.UNVERIFIED: "ℹ️ The remote cannot confirm the code: test it to be sure.",
+        LearnResult.UNVERIFIED: (
+            "ℹ️ Learning finished, but the remote does not confirm it received a code: "
+            "test it to be sure."
+        ),
     },
 }
 
@@ -196,44 +196,17 @@ def _lang(hass: HomeAssistant) -> str:
     return "it" if (hass.config.language or "").startswith("it") else "en"
 
 
-# --- Heuristics to pre-fill already learned commands --------------------------
-_HEAT_WORDS = re.compile(r"cald|heat|risc|warm|hot", re.I)
-# Patterns in priority order: the first one that matches wins.
-_BOOST_WORDS = (re.compile(r"rapid|boost|fast|forte", re.I),)
-_POWERFUL_WORDS = re.compile(r"power|turbo|jet|max", re.I)
-_NORMAL_WORDS = (
-    re.compile(r"normal|comfort", re.I),
-    re.compile(r"eco|auto|accend|^on$", re.I),
-)
-_OFF_WORDS = re.compile(r"spegn|off|stop", re.I)
-
-
-def suggest_command(slot: str, commands: list[IrCommand]) -> IrCommand | None:
-    """Guess which learned command fits a slot (e.g. 'CondizionatoreSuCaldo/Rapido')."""
-    if not commands:
-        return None
-    if slot == SLOT_OFF:
-        offs = [c for c in commands if _OFF_WORDS.search(c.command)]
-        cool_offs = [c for c in offs if not _HEAT_WORDS.search(c.device)]
-        return (cool_offs or offs or [None])[0]
-    if slot == SLOT_POWERFUL:
-        strong = [c for c in commands if _POWERFUL_WORDS.search(c.command)]
-        cool_first = [c for c in strong if not _HEAT_WORDS.search(c.device)]
-        return (cool_first or strong or [None])[0]
-    want_heat = slot in (SLOT_HEAT_NORMAL, SLOT_HEAT_BOOST)
-    want_boost = slot in (SLOT_COOL_BOOST, SLOT_HEAT_BOOST)
-    for pattern in _BOOST_WORDS if want_boost else _NORMAL_WORDS:
-        for cmd in commands:
-            is_heat = bool(
-                _HEAT_WORDS.search(cmd.device) or _HEAT_WORDS.search(cmd.command)
-            )
-            if (
-                is_heat == want_heat
-                and pattern.search(cmd.command)
-                and not _OFF_WORDS.search(cmd.command)
-            ):
-                return cmd
-    return None
+def _commands_in_use(hass: HomeAssistant, remote: str) -> list[IrCommand]:
+    """Commands already configured in entries that use the same remote."""
+    found: dict[str, IrCommand] = {}
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        cfg = {**entry.data, **entry.options}
+        if cfg.get(CONF_REMOTE) != remote:
+            continue
+        for raw in (cfg.get(CONF_COMMANDS) or {}).values():
+            cmd = IrCommand.from_dict(raw)
+            found[cmd.key] = cmd
+    return sorted(found.values(), key=lambda c: (c.device.lower(), c.command.lower()))
 
 
 def _number(
@@ -331,12 +304,9 @@ class IrCodesFlowMixin:
     async def async_step_codes_existing(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Pick commands already learned on the remote (or type them)."""
+        """Type the names of commands already learned on the remote."""
         slots = slots_for_modes(self._modes)
         errors: dict[str, str] = {}
-
-        known = list_commands(await async_get_learned_codes(self.hass, self._remote))
-        known_keys = {c.key for c in known}
 
         if user_input is not None:
             commands: dict[str, dict[str, str]] = {}
@@ -351,45 +321,43 @@ class IrCodesFlowMixin:
                 except ValueError:
                     errors[slot] = "invalid_command"
                     continue
-                if known_keys and cmd.key not in known_keys:
-                    # The remote lists its codes: a name it lacks is a typo.
-                    errors[slot] = "unknown_command"
-                    continue
                 commands[slot] = cmd.as_dict()
             if not errors:
                 self._commands = commands
                 return await self._async_codes_done()
 
-        options = [
-            SelectOptionDict(value=c.key, label=f"{c.device} → {c.command}")
-            for c in known
-        ]
+        known = _commands_in_use(self.hass, self._remote)
+        selector: Any
+        if known:
+            selector = SelectSelector(
+                SelectSelectorConfig(
+                    options=[
+                        SelectOptionDict(value=c.key, label=f"{c.device} → {c.command}")
+                        for c in known
+                    ],
+                    custom_value=True,
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            )
+        else:
+            selector = TextSelector()
         fields: dict[Any, Any] = {}
         suggested: dict[str, str] = {}
         for slot in slots:
             current = self._commands.get(slot)
-            guess = IrCommand.from_dict(current) if current else None
-            if guess is None or (known_keys and guess.key not in known_keys):
-                # Not configured yet, or no longer on the remote: suggest one.
-                guess = suggest_command(slot, known)
-            if guess:
-                suggested[slot] = guess.key
+            if current:
+                suggested[slot] = IrCommand.from_dict(current).key
             marker = vol.Optional if slot in OPTIONAL_SLOTS else vol.Required
-            fields[marker(slot)] = SelectSelector(
-                SelectSelectorConfig(
-                    options=options, custom_value=True, mode=SelectSelectorMode.DROPDOWN
-                )
-            )
+            fields[marker(slot)] = selector
         schema = vol.Schema(fields)
         if user_input is not None:
             suggested.update({k: v for k, v in user_input.items() if v})
         schema = self.add_suggested_values_to_schema(schema, suggested)  # type: ignore[attr-defined]
-        found = f"{len(known)}" if known else "0"
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="codes_existing",
             data_schema=schema,
             errors=errors,
-            description_placeholders={"found": found, "remote": self._remote},
+            description_placeholders={"remote": self._remote},
         )
 
     # ------------------------------------------------------------------ learn

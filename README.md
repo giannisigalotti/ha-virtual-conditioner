@@ -35,7 +35,7 @@ The result behaves like a native smart air conditioner: one `climate` entity, pr
 ## Requirements
 
 - Home Assistant 2025.2 or newer (tested on 2026.10).
-- A `remote` entity that supports `remote.send_command`. For guided learning it must also support `remote.learn_command`. Broadlink works well: learned codes are verified and listed for you.
+- A `remote` entity that supports `remote.send_command`. For guided learning it must also support `remote.learn_command`. Broadlink works well.
 - A room temperature sensor. Optional: humidity sensor, "unit running" sensor, window/door sensors.
 
 ## Installation
@@ -55,8 +55,8 @@ Copy `custom_components/virtual_conditioner` into `config/custom_components/` an
 
 1. **Devices**: name, IR remote, temperature sensor, optional humidity, "unit running" and window sensors, and the supported modes.
 2. **IR codes**, in one of two ways:
-   - **Guided learning**: for each command it explains how to set up the original remote, puts the Broadlink in learning mode (30 seconds) and checks that a code arrived. It then lets you **try it on the unit right away** before moving on. Boost commands are optional and can be skipped.
-   - **Codes already learned**: pick the commands already stored on the remote from a list. Fields are pre-filled when the names make it clear (for example `AC/Normal`, `AC/Boost`, `AC/Off`).
+   - **Guided learning**: for each command it explains how to set up the original remote, puts the Broadlink in learning mode (30 seconds) and then lets you **try the code on the unit right away** before moving on: the remote does not say whether a code arrived, so the test is what confirms it. Boost commands are optional and can be skipped.
+   - **Codes already learned**: type the name of each command already stored on the remote as `device/command` (for example `AC/Normal`, `AC/Boost`, `AC/Off`). Commands already used by other entries on the same remote are offered in a list. To find the saved names, open the remote's code file (Broadlink: `.storage/broadlink_remote_<id>_codes`): the first-level keys are the devices, the keys inside them the commands. A wrong name shows up when you try the command.
 
 The commands are:
 
@@ -147,7 +147,7 @@ Attributes useful in automations: `running`, `running_mode`, `power_level`, `fee
 
 This applies if your unit is driven today by `generic_thermostat` or `dual_smart_thermostat`, plus template switches and a script that sends the IR codes:
 
-1. Install the integration and add an air conditioner with **Use codes already learned on the remote**. The commands stored on your Broadlink are listed and pre-selected when their names make it clear.
+1. Install the integration and add an air conditioner with **Use codes already learned on the remote**. Type the names of the commands already stored on your Broadlink as `device/command`; the codes stay on the Broadlink and are not learned again.
 2. If you have a sensor that tells whether the unit is on (a contact on the flap, a power-metering plug…), choose it as the **unit running sensor**.
 3. Try the new thermostat from the card. While both exist, **do not turn on both thermostats** for the same unit.
 4. Remove the old thermostat, the template switches, the script and the related automations, then restart.

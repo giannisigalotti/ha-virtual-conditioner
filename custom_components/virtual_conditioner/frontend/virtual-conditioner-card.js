@@ -25,7 +25,7 @@
  *   layout: default         #   controls below; horizontal (one long row);
  *                           #   vertical (icon above the name)
  */
-const CARD_VERSION = "0.3.0";
+const CARD_VERSION = "0.3.1";
 const DOMAIN = "virtual_conditioner";
 
 const I18N = {
@@ -361,8 +361,11 @@ class VirtualConditionerCard extends HTMLElement {
     if (!stateObj) {
       this._inner = undefined;
       this._innerKey = undefined;
-      this.shadowRoot.getElementById("dial").innerHTML =
-        `<div class="missing">${tr(this._hass, "not_found")}: ${this._config.entity}</div>`;
+      // The entity id comes from the card config: never put it in innerHTML.
+      const missing = document.createElement("div");
+      missing.className = "missing";
+      missing.textContent = `${tr(this._hass, "not_found")}: ${this._config.entity}`;
+      this.shadowRoot.getElementById("dial").replaceChildren(missing);
       this.shadowRoot.getElementById("status").innerHTML = "";
       this.shadowRoot.getElementById("alerts").innerHTML = "";
       this.shadowRoot.getElementById("controls").innerHTML = "";

@@ -29,7 +29,7 @@
       },
       "codes_existing": {
         "title": "Choose the learned codes",
-        "description": "Found **{found}** commands on `{remote}`. Pick a command for each function, or type one as `device/command`. Suggestions are pre-filled when the names look right: check them.",
+        "description": "Type the command for each function as `device/command`, exactly as it is saved on `{remote}`. Commands already used by other entries on this remote are offered in the list. To see the saved names, open the remote's code file (for Broadlink: `.storage/broadlink_remote_<id>_codes`): each first-level key is a device and the keys inside it are its commands.",
         "data": {
           "cool_normal": "Cool – normal",
           "cool_boost": "Cool – boost (optional)",
@@ -100,8 +100,7 @@
       "no_modes": "Select at least one mode.",
       "entity_not_found": "Entity not found.",
       "required": "This command is required.",
-      "invalid_command": "Use the format device/command.",
-      "unknown_command": "This command is not stored on the remote."
+      "invalid_command": "Use the format device/command."
     },
     "abort": {}
   },
@@ -178,7 +177,7 @@
       },
       "codes_existing": {
         "title": "Choose the learned codes",
-        "description": "Found **{found}** commands on `{remote}`. Pick a command for each function, or type one as `device/command`. Suggestions are pre-filled when the names look right: check them.",
+        "description": "Type the command for each function as `device/command`, exactly as it is saved on `{remote}`. Commands already used by other entries on this remote are offered in the list. To see the saved names, open the remote's code file (for Broadlink: `.storage/broadlink_remote_<id>_codes`): each first-level key is a device and the keys inside it are its commands.",
         "data": {
           "cool_normal": "Cool – normal",
           "cool_boost": "Cool – boost (optional)",
@@ -249,8 +248,7 @@
       "no_modes": "Select at least one mode.",
       "entity_not_found": "Entity not found.",
       "required": "This command is required.",
-      "invalid_command": "Use the format device/command.",
-      "unknown_command": "This command is not stored on the remote."
+      "invalid_command": "Use the format device/command."
     }
   },
   "selector": {

@@ -1,82 +1,54 @@
-"""Tests for learning through a Broadlink-like remote."""
+"""Tests for learning through a remote entity."""
 
 from __future__ import annotations
 
 from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.exceptions import HomeAssistantError
 
 from custom_components.virtual_conditioner.ir import (
     IrCommand,
     LearnResult,
-    async_get_learned_codes,
     async_learn,
 )
 
 
-class FakeBroadlink:
-    """Mimics the Broadlink remote entity: codes live in ``_codes``."""
-
-    def __init__(self) -> None:
-        self._codes: dict[str, dict[str, str]] = {"Clima": {"off": "OLD"}}
-        self.next_code: str | None = None
-
-
-class FakeComponent:
-    def __init__(self, entity: FakeBroadlink) -> None:
-        self.entity = entity
-
-    def get_entity(self, entity_id: str) -> FakeBroadlink | None:
-        return self.entity if entity_id == "remote.rm" else None
-
-
-def install(hass: HomeAssistant) -> FakeBroadlink:
-    remote = FakeBroadlink()
-    hass.data["remote"] = FakeComponent(remote)
+async def test_finished_learning_is_never_trusted(hass: HomeAssistant) -> None:
+    """The standard action does not say whether a code arrived: user must test."""
+    calls: list[ServiceCall] = []
 
     async def learn(call: ServiceCall) -> None:
-        if remote.next_code is not None:  # a button was pressed in time
-            for cmd in call.data["command"]:
-                remote._codes.setdefault(call.data["device"], {})[cmd] = (
-                    remote.next_code
-                )
+        calls.append(call)
 
     hass.services.async_register("remote", "learn_command", learn)
-    return remote
-
-
-async def test_learned(hass: HomeAssistant) -> None:
-    remote = install(hass)
-    remote.next_code = "NEW"
     assert (
         await async_learn(hass, "remote.rm", IrCommand("Clima", "cool_normal"))
-        == LearnResult.LEARNED
+        == LearnResult.UNVERIFIED
     )
-    codes = await async_get_learned_codes(hass, "remote.rm")
-    assert codes["Clima"]["cool_normal"] == "NEW"
+    assert calls[0].data == {
+        "entity_id": "remote.rm",
+        "device": "Clima",
+        "command": ["cool_normal"],
+        "command_type": "ir",
+    }
 
 
-async def test_timeout_is_failure(hass: HomeAssistant) -> None:
-    install(hass)
+async def test_remote_error_is_failure(hass: HomeAssistant) -> None:
+    async def learn(call: ServiceCall) -> None:
+        raise HomeAssistantError("boom")
+
+    hass.services.async_register("remote", "learn_command", learn)
     assert (
-        await async_learn(hass, "remote.rm", IrCommand("Clima", "cool_normal"))
+        await async_learn(hass, "remote.rm", IrCommand("Clima", "off"))
         == LearnResult.FAILED
     )
 
 
-async def test_relearn_same_name_without_press_is_unverified(
-    hass: HomeAssistant,
-) -> None:
-    install(hass)
-    # The old code is still there: we cannot tell, the user must test it.
+async def test_value_error_is_failure(hass: HomeAssistant) -> None:
+    async def learn(call: ServiceCall) -> None:
+        raise ValueError("remote is off")
+
+    hass.services.async_register("remote", "learn_command", learn)
     assert (
         await async_learn(hass, "remote.rm", IrCommand("Clima", "off"))
-        == LearnResult.UNVERIFIED
-    )
-
-
-async def test_relearn_replaces_code(hass: HomeAssistant) -> None:
-    remote = install(hass)
-    remote.next_code = "FRESH"
-    assert (
-        await async_learn(hass, "remote.rm", IrCommand("Clima", "off"))
-        == LearnResult.LEARNED
+        == LearnResult.FAILED
     )

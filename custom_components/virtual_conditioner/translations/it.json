@@ -29,7 +29,7 @@
       },
       "codes_existing": {
         "title": "Scegli i codici già appresi",
-        "description": "Trovati **{found}** comandi su `{remote}`. Scegli un comando per ogni funzione, oppure scrivilo come `device/comando`. Dove i nomi lo suggeriscono i campi sono già compilati: controllali.",
+        "description": "Scrivi il comando di ogni funzione come `device/comando`, con lo stesso nome con cui è salvato su `{remote}`. I comandi già usati da altre voci su questo telecomando sono nell'elenco. Per vedere i nomi salvati apri il file dei codici del telecomando (Broadlink: `.storage/broadlink_remote_<id>_codes`): le chiavi di primo livello sono i device e quelle al loro interno i comandi.",
         "data": {
           "cool_normal": "Freddo – normale",
           "cool_boost": "Freddo – rapido (facoltativo)",
@@ -100,8 +100,7 @@
       "no_modes": "Seleziona almeno una modalità.",
       "entity_not_found": "Entità non trovata.",
       "required": "Questo comando è obbligatorio.",
-      "invalid_command": "Usa il formato device/comando.",
-      "unknown_command": "Questo comando non è salvato sul telecomando."
+      "invalid_command": "Usa il formato device/comando."
     },
     "abort": {}
   },
@@ -178,7 +177,7 @@
       },
       "codes_existing": {
         "title": "Scegli i codici già appresi",
-        "description": "Trovati **{found}** comandi su `{remote}`. Scegli un comando per ogni funzione, oppure scrivilo come `device/comando`. Dove i nomi lo suggeriscono i campi sono già compilati: controllali.",
+        "description": "Scrivi il comando di ogni funzione come `device/comando`, con lo stesso nome con cui è salvato su `{remote}`. I comandi già usati da altre voci su questo telecomando sono nell'elenco. Per vedere i nomi salvati apri il file dei codici del telecomando (Broadlink: `.storage/broadlink_remote_<id>_codes`): le chiavi di primo livello sono i device e quelle al loro interno i comandi.",
         "data": {
           "cool_normal": "Freddo – normale",
           "cool_boost": "Freddo – rapido (facoltativo)",
@@ -249,8 +248,7 @@
       "no_modes": "Seleziona almeno una modalità.",
       "entity_not_found": "Entità non trovata.",
       "required": "Questo comando è obbligatorio.",
-      "invalid_command": "Usa il formato device/comando.",
-      "unknown_command": "Questo comando non è salvato sul telecomando."
+      "invalid_command": "Usa il formato device/comando."
     }
   },
   "selector": {
