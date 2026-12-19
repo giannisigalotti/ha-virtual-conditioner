@@ -29,7 +29,7 @@
       },
       "codes_existing": {
         "title": "Scegli i codici già appresi",
-        "description": "Scrivi il comando di ogni funzione come `device/comando`, con lo stesso nome con cui è salvato su `{remote}`. I comandi già usati da altre voci su questo telecomando sono nell'elenco. Per vedere i nomi salvati apri il file dei codici del telecomando (Broadlink: `.storage/broadlink_remote_<id>_codes`): le chiavi di primo livello sono i device e quelle al loro interno i comandi.",
+        "description": "Scrivi il comando di ogni funzione come `device/comando`, con lo stesso nome con cui è salvato su `{remote}`. I comandi già usati da altre voci su questo telecomando sono nell'elenco. Per vedere i nomi salvati apri il file dei codici del telecomando (Broadlink: `.storage/broadlink_remote_*_codes`): le chiavi di primo livello sono i device e quelle al loro interno i comandi.",
         "data": {
           "cool_normal": "Freddo – normale",
           "cool_boost": "Freddo – rapido (facoltativo)",
@@ -177,7 +177,7 @@
       },
       "codes_existing": {
         "title": "Scegli i codici già appresi",
-        "description": "Scrivi il comando di ogni funzione come `device/comando`, con lo stesso nome con cui è salvato su `{remote}`. I comandi già usati da altre voci su questo telecomando sono nell'elenco. Per vedere i nomi salvati apri il file dei codici del telecomando (Broadlink: `.storage/broadlink_remote_<id>_codes`): le chiavi di primo livello sono i device e quelle al loro interno i comandi.",
+        "description": "Scrivi il comando di ogni funzione come `device/comando`, con lo stesso nome con cui è salvato su `{remote}`. I comandi già usati da altre voci su questo telecomando sono nell'elenco. Per vedere i nomi salvati apri il file dei codici del telecomando (Broadlink: `.storage/broadlink_remote_*_codes`): le chiavi di primo livello sono i device e quelle al loro interno i comandi.",
         "data": {
           "cool_normal": "Freddo – normale",
           "cool_boost": "Freddo – rapido (facoltativo)",

@@ -56,7 +56,7 @@ Copia la cartella `custom_components/virtual_conditioner` dentro `config/custom_
 1. **Dispositivi**: nome, telecomando IR, sensore di temperatura, eventuali sensori di umidità, di funzionamento e delle finestre, e le modalità supportate.
 2. **Codici IR**, in due modi:
    - **Apprendimento guidato**: per ogni comando ti spiega come preparare il telecomando originale, mette il Broadlink in ascolto (30 secondi) e ti permette di **provare subito il codice sul condizionatore** prima di passare al successivo: il telecomando non dice se un codice è arrivato, quindi è la prova a confermarlo. I comandi "rapido" sono facoltativi e si possono saltare.
-   - **Codici già appresi**: scrivi il nome di ogni comando già salvato sul telecomando come `device/comando` (es. `CondizionatoreSu/Normale`, `CondizionatoreSuCaldo/Rapido`, `CondizionatoreSu/Spegni`). I comandi già usati da altre voci sullo stesso telecomando compaiono in un elenco. Per trovare i nomi salvati apri il file dei codici del telecomando (Broadlink: `.storage/broadlink_remote_<id>_codes`): le chiavi di primo livello sono i device, quelle al loro interno i comandi. Un nome sbagliato emerge quando provi il comando.
+   - **Codici già appresi**: scrivi il nome di ogni comando già salvato sul telecomando come `device/comando` (es. `CondizionatoreSu/Normale`, `CondizionatoreSuCaldo/Rapido`, `CondizionatoreSu/Spegni`). I comandi già usati da altre voci sullo stesso telecomando compaiono in un elenco. Per trovare i nomi salvati apri il file dei codici del telecomando (Broadlink: `.storage/broadlink_remote_*_codes`): le chiavi di primo livello sono i device, quelle al loro interno i comandi. Un nome sbagliato emerge quando provi il comando.
 
 I comandi necessari sono:
 

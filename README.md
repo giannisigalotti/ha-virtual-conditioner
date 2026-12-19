@@ -56,7 +56,7 @@ Copy `custom_components/virtual_conditioner` into `config/custom_components/` an
 1. **Devices**: name, IR remote, temperature sensor, optional humidity, "unit running" and window sensors, and the supported modes.
 2. **IR codes**, in one of two ways:
    - **Guided learning**: for each command it explains how to set up the original remote, puts the Broadlink in learning mode (30 seconds) and then lets you **try the code on the unit right away** before moving on: the remote does not say whether a code arrived, so the test is what confirms it. Boost commands are optional and can be skipped.
-   - **Codes already learned**: type the name of each command already stored on the remote as `device/command` (for example `AC/Normal`, `AC/Boost`, `AC/Off`). Commands already used by other entries on the same remote are offered in a list. To find the saved names, open the remote's code file (Broadlink: `.storage/broadlink_remote_<id>_codes`): the first-level keys are the devices, the keys inside them the commands. A wrong name shows up when you try the command.
+   - **Codes already learned**: type the name of each command already stored on the remote as `device/command` (for example `AC/Normal`, `AC/Boost`, `AC/Off`). Commands already used by other entries on the same remote are offered in a list. To find the saved names, open the remote's code file (Broadlink: `.storage/broadlink_remote_*_codes`): the first-level keys are the devices, the keys inside them the commands. A wrong name shows up when you try the command.
 
 The commands are:
 
