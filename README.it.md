@@ -40,7 +40,23 @@ Il risultato si comporta come un condizionatore smart nativo: un'entità `climat
 
 ## Installazione
 
-### HACS (consigliata)
+Il modo più rapido, con qualsiasi versione, è questo pulsante: apre il
+repository nel tuo Home Assistant e propone di aggiungerlo.
+
+[![Apri il repository nel Marketplace del tuo Home Assistant.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=giannisigalotti&repository=ha-virtual-conditioner&category=integration)
+
+### Marketplace (Home Assistant 2026.11 o successivo)
+
+Dalla 2026.11 HACS è integrato in Home Assistant con il nome di **Marketplace**.
+
+1. *Impostazioni → Marketplace*. Alla prima apertura leggi e accetta l'avviso.
+2. *Aggiungi dal collegamento*, *Collegamento GitHub*
+   `https://github.com/giannisigalotti/ha-virtual-conditioner`, poi *Aggiungi*. Se te lo chiede,
+   come *Tipo* scegli *Integrazione*. Per aggiungere un repository serve un
+   collegamento a GitHub: il Marketplace lo chiede la prima volta.
+3. Apri **Virtual Conditioner**, scegli *Installa* e **riavvia Home Assistant**.
+
+### HACS (Home Assistant 2026.10 e precedenti)
 
 1. HACS → menu ⋮ → **Repository personalizzati** → aggiungi l'URL di questo repository, categoria **Integrazione**.
 2. Cerca **Virtual Conditioner**, installalo e **riavvia Home Assistant**.
@@ -167,3 +183,6 @@ Istanza di sviluppo locale, con un finto Broadlink che apprende i codici e simul
 ```
 
 Poi apri http://localhost:8124. I testi dell'interfaccia si generano con `python3 scripts/build_translations.py`.
+
+## Altre integrazioni
+Le altre integrazioni per Home Assistant dello stesso autore sono elencate nel [profilo GitHub](https://github.com/giannisigalotti).
