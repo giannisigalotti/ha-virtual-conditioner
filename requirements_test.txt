@@ -1,2 +1,4 @@
 pytest-homeassistant-custom-component
 home-assistant-frontend
+# habluetooth 10 removed what the test plugin patches
+habluetooth<10
