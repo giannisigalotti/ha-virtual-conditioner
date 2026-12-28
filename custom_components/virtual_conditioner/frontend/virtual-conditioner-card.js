@@ -25,7 +25,7 @@
  *   layout: default         #   controls below; horizontal (one long row);
  *                           #   vertical (icon above the name)
  */
-const CARD_VERSION = "0.3.1";
+const CARD_VERSION = "0.3.2";
 const DOMAIN = "virtual_conditioner";
 
 const I18N = {

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "virtual_conditioner"
-VERSION: Final = "0.3.1"
+VERSION: Final = "0.3.2"
 
 # --- Config entry data -------------------------------------------------------
 CONF_REMOTE: Final = "remote"

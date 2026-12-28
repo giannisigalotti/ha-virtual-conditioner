@@ -24,6 +24,7 @@ from homeassistant.components.climate import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     ATTR_TEMPERATURE,
+    ATTR_UNIT_OF_MEASUREMENT,
     STATE_ON,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
@@ -49,6 +50,7 @@ from homeassistant.helpers.event import (
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
+from homeassistant.util.unit_conversion import TemperatureConverter
 
 from . import RuntimeData, merged_config
 from .const import (
@@ -147,6 +149,17 @@ def _float_state(state: State | None) -> float | None:
         return float(state.state)
     except ValueError:
         return None
+
+
+def _temperature_state(state: State | None) -> float | None:
+    """Read a temperature sensor in Celsius, the unit of this thermostat."""
+    value = _float_state(state)
+    if value is None:
+        return None
+    unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
+    if unit not in TemperatureConverter.VALID_UNITS:
+        return value
+    return TemperatureConverter.convert(value, unit, UnitOfTemperature.CELSIUS)
 
 
 class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
@@ -414,7 +427,7 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
             self._last_on_mode = self._hvac_mode
 
         hass = self.hass
-        self._current = _float_state(hass.states.get(self._temp_sensor))
+        self._current = _temperature_state(hass.states.get(self._temp_sensor))
         if self._humidity_sensor:
             self._humidity = _float_state(hass.states.get(self._humidity_sensor))
         if self._feedback_sensor:
@@ -477,7 +490,7 @@ class VirtualConditionerClimate(ClimateEntity, RestoreEntity):
     # ------------------------------------------------------------ listeners
     @callback
     def _on_temperature(self, event: Event[EventStateChangedData]) -> None:
-        self._current = _float_state(event.data["new_state"])
+        self._current = _temperature_state(event.data["new_state"])
         if self._current is None:
             self._set_problem(PROBLEM_NO_TEMPERATURE)
         elif self._entry.runtime_data.problem == PROBLEM_NO_TEMPERATURE:

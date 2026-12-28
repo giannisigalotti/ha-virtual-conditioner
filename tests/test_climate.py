@@ -48,10 +48,16 @@ async def setup(hass: HomeAssistant):
     """Return a coroutine that sets up the integration and mocks IR sending."""
 
     async def _setup(
-        entry: MockConfigEntry | None = None, temp: str = "24.0"
+        entry: MockConfigEntry | None = None,
+        temp: str = "24.0",
+        temp_unit: str | None = None,
     ) -> list[ServiceCall]:
         hass.states.async_set("remote.broadlink", "on")
-        hass.states.async_set("sensor.temp", temp)
+        hass.states.async_set(
+            "sensor.temp",
+            temp,
+            {"unit_of_measurement": temp_unit} if temp_unit else {},
+        )
         hass.states.async_set("sensor.hum", "55")
         hass.states.async_set("binary_sensor.flap", "off")
         hass.states.async_set("binary_sensor.window", "off")
@@ -91,6 +97,18 @@ async def test_entities_and_attributes(hass: HomeAssistant, setup) -> None:
     assert state.attributes["fan_modes"] == ["auto", "normal", "boost"]
     assert state.attributes["current_humidity"] == 55
     assert hass.states.get(PROBLEM).state == "off"
+
+
+async def test_fahrenheit_sensor_is_converted(hass: HomeAssistant, setup) -> None:
+    calls = await setup(temp="72", temp_unit="°F")
+    assert hass.states.get(ENTITY).attributes["current_temperature"] == 22.2
+    await set_mode(hass, "cool", temperature=24)
+    assert sent(calls) == []  # 72 °F is a cool room, not 72 °C
+
+    hass.states.async_set("sensor.temp", "80", {"unit_of_measurement": "°F"})
+    await hass.async_block_till_done()
+    assert hass.states.get(ENTITY).attributes["current_temperature"] == 26.7
+    assert sent(calls) == ["Clima/FreddoRapido"]
 
 
 async def test_cooling_cycle_with_boost(hass: HomeAssistant, setup) -> None:
