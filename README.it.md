@@ -1,6 +1,6 @@
 # Virtual Conditioner
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz)
+[![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz)
 [![Validate](https://github.com/giannisigalotti/ha-virtual-conditioner/actions/workflows/validate.yml/badge.svg)](https://github.com/giannisigalotti/ha-virtual-conditioner/actions/workflows/validate.yml)
 [![Tests](https://github.com/giannisigalotti/ha-virtual-conditioner/actions/workflows/tests.yml/badge.svg)](https://github.com/giannisigalotti/ha-virtual-conditioner/actions/workflows/tests.yml)
 
@@ -40,8 +40,9 @@ Il risultato si comporta come un condizionatore smart nativo: un'entità `climat
 
 ## Installazione
 
-Il modo più rapido, con qualsiasi versione, è questo pulsante: apre il
-repository nel tuo Home Assistant e propone di aggiungerlo.
+Virtual Conditioner è nell'elenco predefinito di HACS. Il modo più rapido,
+con qualsiasi versione, è questo pulsante: apre la pagina dell'integrazione
+nel tuo Home Assistant.
 
 [![Apri il repository nel Marketplace del tuo Home Assistant.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=giannisigalotti&repository=ha-virtual-conditioner&category=integration)
 
@@ -50,16 +51,12 @@ repository nel tuo Home Assistant e propone di aggiungerlo.
 Dalla 2026.11 HACS è integrato in Home Assistant con il nome di **Marketplace**.
 
 1. *Impostazioni → Marketplace*. Alla prima apertura leggi e accetta l'avviso.
-2. *Aggiungi dal collegamento*, *Collegamento GitHub*
-   `https://github.com/giannisigalotti/ha-virtual-conditioner`, poi *Aggiungi*. Se te lo chiede,
-   come *Tipo* scegli *Integrazione*. Per aggiungere un repository serve un
-   collegamento a GitHub: il Marketplace lo chiede la prima volta.
-3. Apri **Virtual Conditioner**, scegli *Installa* e **riavvia Home Assistant**.
+2. Cerca **Virtual Conditioner** e aprilo.
+3. Scegli *Installa*, conferma e **riavvia Home Assistant**.
 
 ### HACS (Home Assistant 2026.10 e precedenti)
 
-1. HACS → menu ⋮ → **Repository personalizzati** → aggiungi l'URL di questo repository, categoria **Integrazione**.
-2. Cerca **Virtual Conditioner**, installalo e **riavvia Home Assistant**.
+In HACS cerca **Virtual Conditioner**, installalo e **riavvia Home Assistant**.
 
 ### Manuale
 
